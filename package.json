@@ -1,0 +1,24 @@
+{
+  "name": "brainrot-battle-lab",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspace @brainrot/engine",
+    "typecheck": "tsc -p packages/engine && tsc -p apps/studio --noEmit",
+    "studio:dev": "npm run dev --workspace studio",
+    "schema:deploy": "npm run schema:deploy --workspace studio",
+    "studio:deploy": "npm run deploy --workspace studio",
+    "seed": "npm run seed --workspace studio --",
+    "find-seed": "npm run find-seed --workspace studio --",
+    "check-demo": "npm run check-demo --workspace studio"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "typescript": "~6.0",
+    "vitest": "^5.1.2"
+  }
+}
