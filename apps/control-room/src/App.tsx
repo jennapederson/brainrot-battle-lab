@@ -1,6 +1,7 @@
 import {type SanityConfig} from '@sanity/sdk'
 import {SanityApp} from '@sanity/sdk-react'
-import {Container, Flex, Heading, Spinner} from '@sanity/ui'
+import {Flex, Spinner} from '@sanity/ui'
+import {PipelineSpike} from './PipelineSpike'
 import {SanityUI} from './SanityUI'
 
 function Loading() {
@@ -23,9 +24,7 @@ function App() {
   return (
     <SanityUI>
       <SanityApp config={sanityConfigs} fallback={<Loading />}>
-        <Container width={2} padding={5}>
-          <Heading as="h1">Battle Control Room</Heading>
-        </Container>
+        <PipelineSpike />
       </SanityApp>
     </SanityUI>
   )
