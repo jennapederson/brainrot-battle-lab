@@ -13,3 +13,6 @@ coverage/
 functions/**/.env*
 functions/**/.build/
 functions/**/node_modules/
+
+# Local Claude app config (dev server launch settings)
+.claude/launch.json

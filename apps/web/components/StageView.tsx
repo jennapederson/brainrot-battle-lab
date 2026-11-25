@@ -1,0 +1,122 @@
+'use client'
+
+import type {FighterResult} from '@brainrot/engine'
+import type {FightRecord, StageSlot} from '@/lib/session-types'
+import {useStage} from '@/lib/use-stage'
+import styles from './StageView.module.css'
+
+export function StageView() {
+  const {stage, error} = useStage(500)
+  const fight = stage?.lastFight ?? null
+  const previous = fight?.kind === 'rematch' ? stage?.previousFight ?? null : null
+
+  return (
+    <div className={styles.stage}>
+      <header className={styles.header}>
+        <h1>Brainrot Battle Lab</h1>
+        {fight && (
+          <p className={styles.scenario}>
+            {fight.kind === 'rematch' ? 'Rematch · ' : ''}
+            {fight.arenaName} · {fight.result.chaos}% chaos · seed {fight.result.seed}
+          </p>
+        )}
+      </header>
+
+      <div className={styles.matchup}>
+        <Fighter side="a" slot={stage?.slotA ?? null} fight={fight} previous={previous} />
+        <div className={styles.vs}>VS</div>
+        <Fighter side="b" slot={stage?.slotB ?? null} fight={fight} previous={previous} />
+      </div>
+
+      <footer className={styles.footer}>
+        {!stage && !error && 'Connecting…'}
+        {stage && !stage.slotA && 'Tap a card to begin'}
+        {stage?.slotA && !stage.slotB && 'Tap a second card'}
+        {stage?.slotA && stage.slotB && !fight && 'Ready to fight'}
+        {fight && <Verdict fight={fight} previous={previous} />}
+        {error && <span className={styles.error}>{error}</span>}
+      </footer>
+    </div>
+  )
+}
+
+function Fighter({
+  side,
+  slot,
+  fight,
+  previous,
+}: {
+  side: 'a' | 'b'
+  slot: StageSlot | null
+  fight: FightRecord | null
+  previous: FightRecord | null
+}) {
+  const result = fight?.result[side]
+  const won = fight?.result.winner === side
+  const before = previous?.result[side]
+
+  return (
+    <section className={`${styles.fighter} ${styles[side]} ${won ? styles.won : ''}`}>
+      {slot ? (
+        <>
+          <div className={styles.avatar}>{slot.name.slice(0, 1)}</div>
+          <h2 className={styles.name}>{slot.name}</h2>
+          <p className={styles.tagline}>{slot.tagline}</p>
+          {result && (
+            <>
+              <div className={styles.total} key={fight!.at}>
+                {result.total}
+              </div>
+              {before && before.total !== result.total && (
+                <p className={styles.before}>was {before.total}</p>
+              )}
+              <Breakdown result={result} />
+            </>
+          )}
+        </>
+      ) : (
+        <div className={styles.empty}>Waiting for a card</div>
+      )}
+    </section>
+  )
+}
+
+function Breakdown({result}: {result: FighterResult}) {
+  const sign = (n: number) => (n >= 0 ? `+${n}` : `${n}`)
+  return (
+    <dl className={styles.breakdown}>
+      <dt>Power</dt>
+      <dd>{result.power}</dd>
+      <dt>Arena</dt>
+      <dd>{sign(result.arenaModifier)}</dd>
+      {result.abilities.map((ability) => (
+        <div key={ability.id} className={styles.ability}>
+          <dt>
+            {ability.name} <span className={styles.tier}>{ability.tier}</span>
+          </dt>
+          <dd>{sign(ability.value)}</dd>
+        </div>
+      ))}
+      <dt>Chaos</dt>
+      <dd>{sign(result.chaosModifier)}</dd>
+    </dl>
+  )
+}
+
+function Verdict({fight, previous}: {fight: FightRecord; previous: FightRecord | null}) {
+  const {result} = fight
+  const headline = result.winner === 'draw' ? "It's a draw!" : `${result[result.winner].name} wins!`
+  const flipped = previous && previous.result.winner !== result.winner
+  return (
+    <div className={styles.verdict} key={fight.at}>
+      <strong>{headline}</strong>
+      {previous && (
+        <span className={styles.subverdict}>
+          {flipped
+            ? 'Same cards. Same seed. Different content, different outcome.'
+            : 'Same cards, same seed, same content: same result.'}
+        </span>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,112 @@
+:root {
+  --bg: #14101f;
+  --panel: #1f1830;
+  --panel-2: #2a2140;
+  --text: #f4f0ff;
+  --muted: #a99fc4;
+  --a: #36d7ff;
+  --b: #ff5fa2;
+  --win: #ffd23f;
+  --good: #5be38c;
+  --bad: #ff6b6b;
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--a);
+}
+
+main {
+  padding: 24px 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 18px 28px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #14101f;
+  background: var(--win);
+  cursor: pointer;
+  width: 100%;
+}
+
+.button.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.error {
+  color: var(--bad);
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #14101f;
+  background: linear-gradient(135deg, var(--a), var(--b));
+}

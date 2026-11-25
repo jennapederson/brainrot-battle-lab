@@ -4,18 +4,18 @@
  *
  *   node spikes/agent-context.ts ["request"]
  *
- * Reads the root .env (the holding place until apps/web exists).
+ * Reads apps/web/.env.
  */
 import {createMCPClient} from '@ai-sdk/mcp'
 import {createOpenRouter} from '@openrouter/ai-sdk-provider'
 import {generateText, hasToolCall, isStepCount, tool} from 'ai'
 import {z} from 'zod'
 
-process.loadEnvFile(new URL('../.env', import.meta.url))
+process.loadEnvFile(new URL('../apps/web/.env', import.meta.url))
 
 function env(name: string): string {
   const value = process.env[name]
-  if (!value) throw new Error(`${name} is not set in the root .env`)
+  if (!value) throw new Error(`${name} is not set in apps/web/.env`)
   return value
 }
 
