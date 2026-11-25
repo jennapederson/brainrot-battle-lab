@@ -17,6 +17,9 @@
     "check-demo": "npm run check-demo --workspace studio"
   },
   "devDependencies": {
+    "@sanity/blueprints": "0.35.0",
+    "@sanity/client": "^8.17.0",
+    "@sanity/functions": "1.11.1",
     "@types/node": "^26.6.10",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
