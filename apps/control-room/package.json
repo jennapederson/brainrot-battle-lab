@@ -9,12 +9,14 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "dev": "sanity dev",
-    "start": "sanity start"
+    "start": "sanity start",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "sanity"
   ],
   "dependencies": {
+    "@brainrot/engine": "*",
     "@sanity/sdk": "^3.16.0",
     "@sanity/sdk-react": "^3.16.0",
     "@sanity/ui": "^4.3.0",

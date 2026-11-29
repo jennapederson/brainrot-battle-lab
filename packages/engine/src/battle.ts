@@ -1,4 +1,4 @@
-import {chaosModifiers} from './rng'
+import {chaosForFighters} from './rng'
 import type {BattleInput, BattleResult, Fighter, FighterResult, GameRules} from './types'
 
 export function runBattle(input: BattleInput): BattleResult {
@@ -6,7 +6,7 @@ export function runBattle(input: BattleInput): BattleResult {
   if (!Number.isInteger(chaos) || chaos < 0 || chaos > 100) {
     throw new RangeError(`chaos must be an integer from 0 to 100, got ${chaos}`)
   }
-  const [chaosA, chaosB] = chaosModifiers(seed, chaos, rules.chaosScale)
+  const [chaosA, chaosB] = chaosForFighters(seed, chaos, rules.chaosScale, a.id, b.id)
   const resultA = scoreFighter(a, arenaId, chaosA, rules)
   const resultB = scoreFighter(b, arenaId, chaosB, rules)
   const winner = resultA.total === resultB.total ? 'draw' : resultA.total > resultB.total ? 'a' : 'b'

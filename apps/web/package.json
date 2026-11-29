@@ -9,12 +9,16 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/mcp": "^2.0.105",
     "@brainrot/engine": "*",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@sanity/client": "^8.17.0",
+    "ai": "^7.0.182",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

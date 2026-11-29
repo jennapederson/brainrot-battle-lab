@@ -11,7 +11,7 @@
  * Stats are invented for the game, not official card data.
  */
 import type {SanityDocumentStub} from '@sanity/client'
-import {findDemoSeed, GAME_RULES_ID} from '@brainrot/engine'
+import {findDemoSeedFor, GAME_RULES_ID} from '@brainrot/engine'
 import {getCliClient} from 'sanity/cli'
 
 const force = process.argv.includes('--force')
@@ -24,7 +24,10 @@ const SKY = 'arena-sky'
 
 const DEMO_CHAOS = 65
 const CHAOS_SCALE = 20
-const demoSeed = findDemoSeed(DEMO_CHAOS, CHAOS_SCALE, 3, 5)
+const TRALALERO = 'character-tralalero'
+const BOMBARDIRO = 'character-bombardiro'
+// Tralalero +3 and Bombardiro +5 chaos, whichever card is tapped first.
+const demoSeed = findDemoSeedFor(DEMO_CHAOS, CHAOS_SCALE, {[TRALALERO]: 3, [BOMBARDIRO]: 5})
 if (!demoSeed) throw new Error('No demo seed found')
 
 const documents: SanityDocumentStub[] = [
@@ -43,7 +46,7 @@ const documents: SanityDocumentStub[] = [
     description: 'High above the clouds. Flyers rule here; landlubbers and swimmers flail.',
   },
   {
-    _id: 'character-tralalero',
+    _id: TRALALERO,
     _type: 'character',
     name: 'Tralalero Tralala',
     slug: {_type: 'slug', current: 'tralalero-tralala'},
@@ -60,7 +63,7 @@ const documents: SanityDocumentStub[] = [
     ],
   },
   {
-    _id: 'character-bombardiro',
+    _id: BOMBARDIRO,
     _type: 'character',
     name: 'Bombardiro Crocodilo',
     slug: {_type: 'slug', current: 'bombardiro-crocodilo'},

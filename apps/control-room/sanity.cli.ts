@@ -8,6 +8,8 @@ if (!organizationId) {
 
 export default defineCliConfig({
   app: {
+    // Name shown in the Sanity Dashboard.
+    title: 'Battle Control Room',
     organizationId,
     entry: './src/App.tsx',
   },

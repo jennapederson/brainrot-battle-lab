@@ -1,10 +1,9 @@
 /**
- * De-risk spike: as the signed-in editor, create an ability draft, approve
- * it, publish it, and watch the battle-ready Function set battleReadyAt.
- * Replaced by the real request/review/pipeline UI in steps 4 and 5.
+ * Step 3 (interim): abilities with their workflow state. Approve and Publish
+ * here are the spike's simple versions; step 5 replaces them with the
+ * validated approval pipeline and live tracker.
  */
 import {
-  createDocument,
   deleteDocument,
   editDocument,
   publishDocument,
@@ -14,56 +13,23 @@ import {
   useDocuments,
   type DocumentHandle,
 } from '@sanity/sdk-react'
-import {Badge, Box, Button, Card, Container, Flex, Heading, Stack, Text} from '@sanity/ui'
-import {Suspense, useState} from 'react'
+import {Badge, Button, Card, Flex, Heading, Stack, Text} from '@sanity/ui'
+import {Suspense} from 'react'
 
-export function PipelineSpike() {
+export function Abilities({highlightId}: {highlightId: string | null}) {
   return (
-    <Container width={2} padding={5}>
-      <Stack gap={5}>
-        <Heading as="h1">Control Room spike</Heading>
-        <CreateDraft />
-        <Suspense fallback={<Text muted>Loading abilities…</Text>}>
-          <AbilityList />
-        </Suspense>
-      </Stack>
-    </Container>
+    <Stack gap={3}>
+      <Heading as="h2" size={1}>
+        3. Abilities
+      </Heading>
+      <Suspense fallback={<Text muted>Loading abilities…</Text>}>
+        <AbilityList highlightId={highlightId} />
+      </Suspense>
+    </Stack>
   )
 }
 
-function CreateDraft() {
-  const apply = useApplyDocumentActions()
-  const [busy, setBusy] = useState(false)
-
-  async function create() {
-    setBusy(true)
-    try {
-      await apply(
-        createDocument(
-          {documentType: 'ability', documentId: crypto.randomUUID()},
-          {
-            name: 'Spike test ability (delete me)',
-            description: 'Created from the Control Room spike.',
-            tier: 'minor',
-            character: {_type: 'reference', _ref: 'character-tralalero'},
-            arenas: [{_type: 'reference', _ref: 'arena-sky', _key: 'sky'}],
-            loreRationale: 'Test only.',
-          },
-        ),
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Box>
-      <Button text="Create test draft" tone="primary" onClick={create} loading={busy} />
-    </Box>
-  )
-}
-
-function AbilityList() {
+function AbilityList({highlightId}: {highlightId: string | null}) {
   const {data} = useDocuments({
     documentType: 'ability',
     orderings: [{field: '_createdAt', direction: 'desc'}],
@@ -73,7 +39,7 @@ function AbilityList() {
     <Stack gap={3}>
       {data.map((handle) => (
         <Suspense key={handle.documentId} fallback={<Card padding={4} border />}>
-          <AbilityRow {...handle} />
+          <AbilityRow handle={handle} highlighted={handle.documentId === highlightId} />
         </Suspense>
       ))}
     </Stack>
@@ -89,7 +55,7 @@ interface AbilityRowData {
   _status?: {lastEditedDraftAt?: string; lastEditedPublishedAt?: string}
 }
 
-function AbilityRow(handle: DocumentHandle) {
+function AbilityRow({handle, highlighted}: {handle: DocumentHandle; highlighted: boolean}) {
   const {data} = useDocumentProjection<AbilityRowData>({
     ...handle,
     projection: '{name, tier, approvedBy, approvedAt, battleReadyAt}',
@@ -110,7 +76,7 @@ function AbilityRow(handle: DocumentHandle) {
     )
 
   return (
-    <Card padding={4} border radius={2}>
+    <Card padding={4} border radius={2} tone={highlighted ? 'positive' : 'default'}>
       <Stack gap={3}>
         <Flex gap={2} align="center" wrap="wrap">
           <Text weight="semibold">{data.name ?? handle.documentId}</Text>

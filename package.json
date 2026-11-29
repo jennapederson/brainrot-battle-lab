@@ -4,12 +4,11 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "packages/*",
-    "spikes"
+    "packages/*"
   ],
   "scripts": {
     "test": "npm test --workspace @brainrot/engine",
-    "typecheck": "tsc -p packages/engine && tsc -p apps/studio --noEmit && npm run typecheck --workspace web",
+    "typecheck": "tsc -p packages/engine && tsc -p apps/studio --noEmit && npm run typecheck --workspace web && npm run typecheck --workspace control-room",
     "studio:dev": "npm run dev --workspace studio",
     "schema:deploy": "npm run schema:deploy --workspace studio",
     "studio:deploy": "npm run deploy --workspace studio",
@@ -17,7 +16,8 @@
     "find-seed": "npm run find-seed --workspace studio --",
     "check-demo": "npm run check-demo --workspace studio",
     "web:dev": "npm run dev --workspace web",
-    "control-room:dev": "npm run dev --workspace control-room -- --port 3334"
+    "control-room:dev": "npm run dev --workspace control-room -- --port 3334",
+    "set-demo-seed": "npm run set-demo-seed --workspace studio"
   },
   "devDependencies": {
     "@sanity/blueprints": "0.35.0",

@@ -1,0 +1,25 @@
+/**
+ * Recomputes the demo seed and saves it to the published game rules, without
+ * touching any other content. Run it after changing the engine's chaos rules.
+ *
+ *   npm run set-demo-seed
+ */
+import {findDemoSeedFor, GAME_RULES_ID} from '@brainrot/engine'
+import {getCliClient} from 'sanity/cli'
+
+const client = getCliClient({apiVersion: '2026-11-25'})
+const rules = await client.fetch<{chaos: number; chaosScale: number} | null>(
+  `*[_id == $id][0]{"chaos": demoScenario.chaos, chaosScale}`,
+  {id: GAME_RULES_ID},
+)
+if (!rules) throw new Error(`No published "${GAME_RULES_ID}" document`)
+
+// Tralalero +3 and Bombardiro +5 chaos, whichever card is tapped first.
+const seed = findDemoSeedFor(rules.chaos, rules.chaosScale, {
+  'character-tralalero': 3,
+  'character-bombardiro': 5,
+})
+if (!seed) throw new Error('No demo seed found')
+
+await client.patch(GAME_RULES_ID).set({'demoScenario.seed': seed}).commit()
+console.log(`Demo seed set to ${seed} (${rules.chaos}% chaos)`)

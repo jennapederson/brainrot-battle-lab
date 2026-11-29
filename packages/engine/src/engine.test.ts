@@ -1,7 +1,9 @@
 import {describe, expect, it} from 'vitest'
 import {
+  chaosForFighters,
   chaosModifiers,
   findDemoSeed,
+  findDemoSeedFor,
   runBattle,
   validateAbility,
   type Ability,
@@ -16,7 +18,8 @@ const rules: GameRules = {
   chaosScale: 20,
 }
 
-const DEMO_SEED = 95
+// Chaos draws go to fighters in ID order: bombardiro draws first (+5), tralalero second (+3).
+const DEMO_SEED = 1009
 
 const tralalero: Fighter = {
   id: 'tralalero',
@@ -52,9 +55,15 @@ const demo = (b: Fighter = bombardiro) =>
   runBattle({a: tralalero, b, arenaId: 'underwater', chaos: 65, seed: DEMO_SEED, rules})
 
 describe('chaos', () => {
-  it('finds the demo seed giving +3 and +5 at 65% chaos', () => {
-    expect(findDemoSeed(65, 20, 3, 5)).toBe(DEMO_SEED)
-    expect(chaosModifiers(DEMO_SEED, 65, 20)).toEqual([3, 5])
+  it('finds the demo seed giving Tralalero +3 and Bombardiro +5 at 65% chaos', () => {
+    expect(findDemoSeedFor(65, 20, {tralalero: 3, bombardiro: 5})).toBe(DEMO_SEED)
+    expect(findDemoSeed(65, 20, 5, 3)).toBe(DEMO_SEED)
+    expect(chaosModifiers(DEMO_SEED, 65, 20)).toEqual([5, 3])
+  })
+
+  it('gives each fighter the same chaos in either slot', () => {
+    expect(chaosForFighters(DEMO_SEED, 65, 20, 'tralalero', 'bombardiro')).toEqual([3, 5])
+    expect(chaosForFighters(DEMO_SEED, 65, 20, 'bombardiro', 'tralalero')).toEqual([5, 3])
   })
 
   it('stays within ±chaos × scale', () => {
@@ -108,6 +117,18 @@ describe('demo matchup', () => {
     const result = demo({...bombardiro, abilities: [{...signatureAbility, tier: 'major'}]})
     expect(result.b.total).toBe(90)
     expect(result.winner).toBe('a')
+  })
+
+  it('tap order does not change the scores', () => {
+    const boosted = {...bombardiro, abilities: [signatureAbility]}
+    for (const b of [bombardiro, boosted]) {
+      const tralaleroFirst = runBattle({a: tralalero, b, arenaId: 'underwater', chaos: 65, seed: DEMO_SEED, rules})
+      const bombardiroFirst = runBattle({a: b, b: tralalero, arenaId: 'underwater', chaos: 65, seed: DEMO_SEED, rules})
+      expect(bombardiroFirst.a).toEqual(tralaleroFirst.b)
+      expect(bombardiroFirst.b).toEqual(tralaleroFirst.a)
+    }
+    const flipped = runBattle({a: boosted, b: tralalero, arenaId: 'underwater', chaos: 65, seed: DEMO_SEED, rules})
+    expect([flipped.a.total, flipped.b.total, flipped.winner]).toEqual([100, 93, 'a'])
   })
 
   it('identical inputs give identical results', () => {

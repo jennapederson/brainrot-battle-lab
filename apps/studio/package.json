@@ -13,7 +13,8 @@
     "schema:deploy": "sanity schemas deploy",
     "seed": "sanity exec scripts/seed.ts --with-user-token --",
     "find-seed": "sanity exec scripts/find-seed.ts --",
-    "check-demo": "sanity exec scripts/check-demo.ts --with-user-token"
+    "check-demo": "sanity exec scripts/check-demo.ts --with-user-token",
+    "set-demo-seed": "sanity exec scripts/set-demo-seed.ts --with-user-token"
   },
   "keywords": [
     "sanity"
