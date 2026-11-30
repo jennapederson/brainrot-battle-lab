@@ -37,6 +37,8 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* Every row as tall as the tallest card, so all cards match. */
+  grid-auto-rows: 1fr;
   gap: 20px;
 }
 
@@ -60,6 +62,8 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  /* Fill the grid cell; the "Card page" link below keeps its own height. */
+  flex: 1;
   transition:
     transform 150ms,
     border-color 150ms;
@@ -104,6 +108,7 @@
 }
 
 .info {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
