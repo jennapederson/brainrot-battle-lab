@@ -119,7 +119,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
                   </Link>
                 )}
                 {host && (
-                  <Link className={styles.profileLink} href={`/c/${encodeURIComponent(card.nfcId)}?view`}>
+                  <Link className={styles.profileLink} href={`/c/${encodeURIComponent(card.nfcId)}`}>
                     Card page
                   </Link>
                 )}

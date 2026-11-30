@@ -1,24 +1,17 @@
 'use client'
 
-import {useEffect, useState} from 'react'
-import type {StageState} from '@/lib/session-types'
+import {useState} from 'react'
 import {postJson, useStage} from '@/lib/use-stage'
 
 /**
- * Shown on a card page only on the host's phone. With tapOnLoad (an NFC
- * tap), opening the page puts this card on stage; taps are idempotent, so a
- * reload is safe. Without it, a button does the tap. With both slots filled it
- * shows Fight, then Rematch.
+ * Shown on a card page only on the host's phone: where this card stands, a
+ * button to put it on stage, and with both slots filled, Fight, then Rematch.
+ * The NFC tap itself happens in /tap/<nfcId> before the page loads.
  */
-export function HostControls({characterId, tapOnLoad}: {characterId: string; tapOnLoad: boolean}) {
+export function HostControls({characterId}: {characterId: string}) {
   const {stage} = useStage(1000)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!tapOnLoad) return
-    postJson<StageState>('/api/session/tap', {characterId}).catch((e: Error) => setError(e.message))
-  }, [characterId, tapOnLoad])
 
   async function run(url: string, body: unknown) {
     setBusy(true)
@@ -41,9 +34,9 @@ export function HostControls({characterId, tapOnLoad}: {characterId: string; tap
     <div className="panel stack">
       <p>
         <span className="badge">Host</span>{' '}
-        {slot ? `On stage in slot ${slot}.` : tapOnLoad ? 'Putting this card on stage…' : 'Not on stage.'}
+        {slot ? `On stage in slot ${slot}.` : 'Not on stage.'}
       </p>
-      {stage && !slot && !tapOnLoad && (
+      {stage && !slot && (
         <button className="button" disabled={busy} onClick={() => run('/api/session/tap', {characterId})}>
           Put on stage
         </button>

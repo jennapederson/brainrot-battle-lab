@@ -5,7 +5,7 @@ import {isHost} from '@/lib/host'
 
 /**
  * The home page is the stage: the projected battle, the host's controls,
- * and the directory of cards that can battle. NFC tags still open /c/<nfcId>.
+ * and the directory of cards that can battle. NFC tags open /tap/<nfcId>.
  */
 export default function Home() {
   return (
