@@ -5,12 +5,12 @@ import type {StageState} from '@/lib/session-types'
 import {postJson, useStage} from '@/lib/use-stage'
 
 /**
- * Shown on a card page only on the presenter's phone. With tapOnLoad (an NFC
+ * Shown on a card page only on the host's phone. With tapOnLoad (an NFC
  * tap), opening the page puts this card on stage; taps are idempotent, so a
  * reload is safe. Without it, a button does the tap. With both slots filled it
  * shows Fight, then Rematch.
  */
-export function PresenterControls({characterId, tapOnLoad}: {characterId: string; tapOnLoad: boolean}) {
+export function HostControls({characterId, tapOnLoad}: {characterId: string; tapOnLoad: boolean}) {
   const {stage} = useStage(1000)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +40,7 @@ export function PresenterControls({characterId, tapOnLoad}: {characterId: string
   return (
     <div className="panel stack">
       <p>
-        <span className="badge">Presenter</span>{' '}
+        <span className="badge">Host</span>{' '}
         {slot ? `On stage in slot ${slot}.` : tapOnLoad ? 'Putting this card on stage…' : 'Not on stage.'}
       </p>
       {stage && !slot && !tapOnLoad && (

@@ -17,11 +17,11 @@ export interface DirectoryCard {
 }
 
 /**
- * The home page: the battle stage on top, the presenter's Fight, Rematch and
+ * The home page: the battle stage on top, the host's Fight, Rematch and
  * Clear controls below it, then a directory of the cards that can battle.
- * Polls /api/session so it follows taps from the presenter's phone too.
+ * Polls /api/session so it follows taps from the host's phone too.
  */
-export function BattleHome({presenter, cards}: {presenter: boolean; cards: DirectoryCard[]}) {
+export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]}) {
   const {stage, error} = useStage(500)
   const [busy, setBusy] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -45,9 +45,9 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
 
   return (
     <div className={styles.page}>
-      <StageView stage={stage} error={error} presenter={presenter} />
+      <StageView stage={stage} error={error} host={host} />
 
-      {presenter && (
+      {host && (
         <div className={styles.controls}>
           {ready && !fought && (
             <button className="button" disabled={Boolean(busy)} onClick={() => run('fight', '/api/fight', {kind: 'fight'})}>
@@ -75,7 +75,7 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
       <section className={styles.directory}>
         <h2>The cards</h2>
         <p className="muted">
-          {presenter
+          {host
             ? 'Click a card to put it on stage, like tapping its NFC tag.'
             : 'Tap a card to see its profile.'}
         </p>
@@ -104,7 +104,7 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
             )
             return (
               <li key={card.id}>
-                {presenter ? (
+                {host ? (
                   <button
                     className={`${styles.card} ${slot ? styles.selected : ''}`}
                     aria-label={slot ? `${card.name}, on stage in slot ${slot}` : `Put ${card.name} on stage`}
@@ -118,7 +118,7 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
                     {tile}
                   </Link>
                 )}
-                {presenter && (
+                {host && (
                   <Link className={styles.profileLink} href={`/c/${encodeURIComponent(card.nfcId)}?view`}>
                     Card page
                   </Link>

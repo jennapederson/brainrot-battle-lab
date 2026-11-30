@@ -4,19 +4,19 @@ import {cookies} from 'next/headers'
 import {requiredEnv} from './sanity'
 
 /**
- * The presenter's phone gets a cookie once, from /join?key=…, so its
+ * The host's phone gets a cookie once, from /join?key=…, so its
  * card taps control the stage. Anyone else who taps a card just sees the
  * character. Fine for a local demo; revisit before hosting.
  */
-export const PRESENTER_COOKIE = 'presenter'
+export const HOST_COOKIE = 'host'
 
-export function isPresenterKey(value: string | undefined): boolean {
+export function isHostKey(value: string | undefined): boolean {
   if (!value) return false
-  const expected = Buffer.from(requiredEnv('PRESENTER_KEY'))
+  const expected = Buffer.from(requiredEnv('HOST_KEY'))
   const actual = Buffer.from(value)
   return actual.length === expected.length && timingSafeEqual(actual, expected)
 }
 
-export async function isPresenter(): Promise<boolean> {
-  return isPresenterKey((await cookies()).get(PRESENTER_COOKIE)?.value)
+export async function isHost(): Promise<boolean> {
+  return isHostKey((await cookies()).get(HOST_COOKIE)?.value)
 }

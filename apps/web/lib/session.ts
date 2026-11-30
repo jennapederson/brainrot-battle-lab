@@ -58,7 +58,7 @@ export function resetStage(): Promise<StageState> {
 }
 
 /**
- * A presenter's card tap. Tapping a card already on stage does nothing, so
+ * A host's card tap. Tapping a card already on stage does nothing, so
  * reloading the card page is safe. Otherwise the card fills the next empty
  * slot; with both slots full it starts a new matchup in slot A.
  */
@@ -108,5 +108,5 @@ function arenaName(content: GameContent, arenaId: string): string {
   return content.arenas.find((arena) => arena.id === arenaId)?.name ?? arenaId
 }
 
-/** An expected problem the presenter can fix, returned as a 409. */
+/** An expected problem the host can fix, returned as a 409. */
 export class StageError extends Error {}

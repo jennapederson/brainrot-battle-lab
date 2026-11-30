@@ -1,12 +1,12 @@
 import {notFound} from 'next/navigation'
 import {Suspense} from 'react'
-import {PresenterControls} from '@/components/PresenterControls'
+import {HostControls} from '@/components/HostControls'
 import {findByNfcId, loadGameContent} from '@/lib/content'
-import {isPresenter} from '@/lib/presenter'
+import {isHost} from '@/lib/host'
 
 /**
  * What an NFC card opens: the character profile, plus stage controls for the
- * presenter. For the presenter, opening the page is a tap that puts the card on
+ * host. For the host, opening the page is a tap that puts the card on
  * stage, unless the URL has ?view (the home page's "Card page" link), which
  * only shows the profile.
  */
@@ -23,7 +23,7 @@ export default function CardPage({params, searchParams}: PageProps<'/c/[nfcId]'>
 async function Card({params, searchParams}: Pick<PageProps<'/c/[nfcId]'>, 'params' | 'searchParams'>) {
   const [{nfcId}, query] = await Promise.all([params, searchParams])
   const viewOnly = query.view !== undefined
-  const [content, presenter] = await Promise.all([loadGameContent(), isPresenter()])
+  const [content, host] = await Promise.all([loadGameContent(), isHost()])
   const character = findByNfcId(content, nfcId)
   if (!character) notFound()
 
@@ -61,7 +61,7 @@ async function Card({params, searchParams}: Pick<PageProps<'/c/[nfcId]'>, 'param
           </div>
         )}
       </div>
-      {presenter && <PresenterControls characterId={character.id} tapOnLoad={!viewOnly} />}
+      {host && <HostControls characterId={character.id} tapOnLoad={!viewOnly} />}
     </div>
   )
 }
