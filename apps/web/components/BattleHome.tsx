@@ -76,7 +76,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
         <h2>The cards</h2>
         <p className="muted">
           {host
-            ? 'Click a card to put it on stage, like tapping its NFC tag. Click it again to take it off.'
+            ? 'Tap a card to put it on stage. Tap it again to take it off.'
             : 'Tap a card to see its profile.'}
         </p>
         <ul className={styles.grid}>
