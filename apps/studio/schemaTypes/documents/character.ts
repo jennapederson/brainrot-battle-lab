@@ -21,7 +21,7 @@ export const character = defineType({
       name: 'nfcId',
       title: 'NFC ID',
       type: 'string',
-      description: 'Identifier written into the card’s NFC tag URL (/c/<nfcId>).',
+      description: 'Identifier written into the card’s NFC tag URL (/tap/<nfcId>).',
       validation: (rule) =>
         rule.required().custom(async (nfcId, context) => {
           if (!nfcId) return true
