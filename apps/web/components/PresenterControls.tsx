@@ -5,24 +5,26 @@ import type {StageState} from '@/lib/session-types'
 import {postJson, useStage} from '@/lib/use-stage'
 
 /**
- * Shown on a card page only on the presenter's phone. The tap puts this card
- * on stage (taps are idempotent, so a reload is safe); with both slots filled
- * it shows Fight, then Rematch.
+ * Shown on a card page only on the presenter's phone. With tapOnLoad (an NFC
+ * tap), opening the page puts this card on stage; taps are idempotent, so a
+ * reload is safe. Without it, a button does the tap. With both slots filled it
+ * shows Fight, then Rematch.
  */
-export function PresenterControls({characterId}: {characterId: string}) {
+export function PresenterControls({characterId, tapOnLoad}: {characterId: string; tapOnLoad: boolean}) {
   const {stage} = useStage(1000)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (!tapOnLoad) return
     postJson<StageState>('/api/session/tap', {characterId}).catch((e: Error) => setError(e.message))
-  }, [characterId])
+  }, [characterId, tapOnLoad])
 
-  async function run(kind: 'fight' | 'rematch') {
+  async function run(url: string, body: unknown) {
     setBusy(true)
     setError(null)
     try {
-      await postJson('/api/fight', {kind})
+      await postJson(url, body)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -39,8 +41,13 @@ export function PresenterControls({characterId}: {characterId: string}) {
     <div className="panel stack">
       <p>
         <span className="badge">Presenter</span>{' '}
-        {slot ? `On stage in slot ${slot}.` : 'Putting this card on stage…'}
+        {slot ? `On stage in slot ${slot}.` : tapOnLoad ? 'Putting this card on stage…' : 'Not on stage.'}
       </p>
+      {stage && !slot && !tapOnLoad && (
+        <button className="button" disabled={busy} onClick={() => run('/api/session/tap', {characterId})}>
+          Put on stage
+        </button>
+      )}
       {stage && !ready && <p className="muted">Tap a second card to set up the matchup.</p>}
       {ready && (
         <p>
@@ -48,12 +55,12 @@ export function PresenterControls({characterId}: {characterId: string}) {
         </p>
       )}
       {ready && !fought && (
-        <button className="button" disabled={busy} onClick={() => run('fight')}>
+        <button className="button" disabled={busy} onClick={() => run('/api/fight', {kind: 'fight'})}>
           Fight!
         </button>
       )}
       {ready && fought && (
-        <button className="button" disabled={busy} onClick={() => run('rematch')}>
+        <button className="button" disabled={busy} onClick={() => run('/api/fight', {kind: 'rematch'})}>
           Rematch
         </button>
       )}

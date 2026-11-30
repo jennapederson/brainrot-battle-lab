@@ -1,17 +1,16 @@
 'use client'
 
 import type {FighterResult} from '@brainrot/engine'
-import type {FightRecord, StageSlot} from '@/lib/session-types'
-import {useStage} from '@/lib/use-stage'
+import type {FightRecord, StageSlot, StageState} from '@/lib/session-types'
 import styles from './StageView.module.css'
 
-export function StageView() {
-  const {stage, error} = useStage(500)
+/** The projected battle: the two slots, the scores and breakdowns, and the verdict. */
+export function StageView({stage, error}: {stage: StageState | null; error: string | null}) {
   const fight = stage?.lastFight ?? null
   const previous = fight?.kind === 'rematch' ? stage?.previousFight ?? null : null
 
   return (
-    <div className={styles.stage}>
+    <section className={styles.stage}>
       <header className={styles.header}>
         <h1>Brainrot Battle Lab</h1>
         {fight && (
@@ -36,7 +35,7 @@ export function StageView() {
         {fight && <Verdict fight={fight} previous={previous} />}
         {error && <span className={styles.error}>{error}</span>}
       </footer>
-    </div>
+    </section>
   )
 }
 

@@ -1,0 +1,139 @@
+'use client'
+
+import Link from 'next/link'
+import {useState} from 'react'
+import type {StageState} from '@/lib/session-types'
+import {postJson, useStage} from '@/lib/use-stage'
+import styles from './BattleHome.module.css'
+import {StageView} from './StageView'
+
+export interface DirectoryCard {
+  id: string
+  nfcId: string
+  name: string
+  tagline: string
+  power: number
+  arenaModifiers: {arenaName: string; value: number}[]
+}
+
+/**
+ * The home page: the battle stage on top, the presenter's Fight, Rematch and
+ * Clear controls below it, then a directory of the cards that can battle.
+ * Polls /api/session so it follows taps from the presenter's phone too.
+ */
+export function BattleHome({presenter, cards}: {presenter: boolean; cards: DirectoryCard[]}) {
+  const {stage, error} = useStage(500)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  async function run(name: string, url: string, body?: unknown) {
+    setBusy(name)
+    setActionError(null)
+    try {
+      await postJson<StageState>(url, body)
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const ready = Boolean(stage?.slotA && stage?.slotB)
+  const fought = Boolean(stage?.lastFight)
+  const slotOf = (id: string) =>
+    stage?.slotA?.characterId === id ? 'A' : stage?.slotB?.characterId === id ? 'B' : null
+
+  return (
+    <div className={styles.page}>
+      <StageView stage={stage} error={error} />
+
+      {presenter && (
+        <div className={styles.controls}>
+          {ready && !fought && (
+            <button className="button" disabled={Boolean(busy)} onClick={() => run('fight', '/api/fight', {kind: 'fight'})}>
+              Fight!
+            </button>
+          )}
+          {ready && fought && (
+            <button className="button" disabled={Boolean(busy)} onClick={() => run('rematch', '/api/fight', {kind: 'rematch'})}>
+              Rematch
+            </button>
+          )}
+          {stage?.slotA && (
+            <button
+              className={`button secondary ${styles.clear}`}
+              disabled={Boolean(busy)}
+              onClick={() => run('clear', '/api/session/reset')}
+            >
+              Clear stage
+            </button>
+          )}
+          {actionError && <p className="error">{actionError}</p>}
+        </div>
+      )}
+
+      <section className={styles.directory}>
+        <h2>The cards</h2>
+        <p className="muted">
+          {presenter
+            ? 'Click a card to put it on stage, like tapping its NFC tag.'
+            : 'Tap a card to see its profile.'}
+        </p>
+        <ul className={styles.grid}>
+          {cards.map((card) => {
+            const slot = slotOf(card.id)
+            const tile = (
+              <>
+                <div className={styles.art} aria-hidden>
+                  <span>{card.name.slice(0, 1)}</span>
+                  {slot && <span className={styles.onStage}>Slot {slot}</span>}
+                </div>
+                <div className={styles.info}>
+                  <strong>{card.name}</strong>
+                  {card.tagline && <span className="muted">{card.tagline}</span>}
+                  <span className={styles.stats}>
+                    <span className="badge">Power {card.power}</span>
+                    {card.arenaModifiers.map((m) => (
+                      <span key={m.arenaName} className="badge">
+                        {m.arenaName} {m.value >= 0 ? `+${m.value}` : m.value}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </>
+            )
+            return (
+              <li key={card.id}>
+                {presenter ? (
+                  <button
+                    className={`${styles.card} ${slot ? styles.selected : ''}`}
+                    aria-label={slot ? `${card.name}, on stage in slot ${slot}` : `Put ${card.name} on stage`}
+                    disabled={Boolean(busy)}
+                    onClick={() => run(`tap-${card.id}`, '/api/session/tap', {characterId: card.id})}
+                  >
+                    {tile}
+                  </button>
+                ) : (
+                  <Link className={`${styles.card} ${slot ? styles.selected : ''}`} href={`/c/${encodeURIComponent(card.nfcId)}`}>
+                    {tile}
+                  </Link>
+                )}
+                {presenter && (
+                  <Link className={styles.profileLink} href={`/c/${encodeURIComponent(card.nfcId)}?view`}>
+                    Card page
+                  </Link>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {!presenter && (
+          <p className="muted">
+            To control the stage from this device, open <code>/join?key=…</code> with the{' '}
+            <code>PRESENTER_KEY</code> from <code>apps/web/.env</code>.
+          </p>
+        )}
+      </section>
+    </div>
+  )
+}

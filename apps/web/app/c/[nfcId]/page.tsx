@@ -4,19 +4,25 @@ import {PresenterControls} from '@/components/PresenterControls'
 import {findByNfcId, loadGameContent} from '@/lib/content'
 import {isPresenter} from '@/lib/presenter'
 
-/** What an NFC card opens: the character profile, plus stage controls for the presenter. */
-export default function CardPage({params}: PageProps<'/c/[nfcId]'>) {
+/**
+ * What an NFC card opens: the character profile, plus stage controls for the
+ * presenter. For the presenter, opening the page is a tap that puts the card on
+ * stage, unless the URL has ?view (the home page's "Card page" link), which
+ * only shows the profile.
+ */
+export default function CardPage({params, searchParams}: PageProps<'/c/[nfcId]'>) {
   return (
     <main>
       <Suspense fallback={<p className="muted">Loading card…</p>}>
-        <Card params={params} />
+        <Card params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   )
 }
 
-async function Card({params}: Pick<PageProps<'/c/[nfcId]'>, 'params'>) {
-  const {nfcId} = await params
+async function Card({params, searchParams}: Pick<PageProps<'/c/[nfcId]'>, 'params' | 'searchParams'>) {
+  const [{nfcId}, query] = await Promise.all([params, searchParams])
+  const viewOnly = query.view !== undefined
   const [content, presenter] = await Promise.all([loadGameContent(), isPresenter()])
   const character = findByNfcId(content, nfcId)
   if (!character) notFound()
@@ -55,7 +61,7 @@ async function Card({params}: Pick<PageProps<'/c/[nfcId]'>, 'params'>) {
           </div>
         )}
       </div>
-      {presenter && <PresenterControls characterId={character.id} />}
+      {presenter && <PresenterControls characterId={character.id} tapOnLoad={!viewOnly} />}
     </div>
   )
 }

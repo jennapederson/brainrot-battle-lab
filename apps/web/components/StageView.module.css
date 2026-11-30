@@ -1,5 +1,5 @@
 .stage {
-  min-height: 100vh;
+  min-height: 78vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 2vh;
@@ -42,7 +42,7 @@
   background: var(--panel);
   border-radius: 24px;
   padding: 3vh 2vw;
-  min-height: 50vh;
+  min-height: 44vh;
   display: flex;
   flex-direction: column;
   align-items: center;
