@@ -23,7 +23,7 @@ async function PresenterStatus() {
     <p className="badge">This device is the presenter. Card taps control the stage.</p>
   ) : (
     <p className="muted">
-      Not the presenter. Open <code>/stage/join?key=…</code> with the <code>PRESENTER_KEY</code> from{' '}
+      Not the presenter. Open <code>/join?key=…</code> with the <code>PRESENTER_KEY</code> from{' '}
       <code>apps/web/.env</code> to control the stage from this device.
     </p>
   )

@@ -6,7 +6,7 @@ import {loadGameContent} from '@/lib/content'
 
 /**
  * NFC mock for development: each link is what a card's tag opens. Become the
- * presenter first (/stage/join?key=…) so taps control the stage.
+ * presenter first (/join?key=…) so taps control the stage.
  */
 export default function DevCardsPage() {
   if (process.env.NODE_ENV === 'production') notFound()

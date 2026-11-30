@@ -2,7 +2,7 @@ import {cookies} from 'next/headers'
 import {redirect} from 'next/navigation'
 import {isPresenterKey, PRESENTER_COOKIE} from '@/lib/presenter'
 
-/** Open /stage/join?key=<PRESENTER_KEY> once on the presenter's phone. */
+/** Open /join?key=<PRESENTER_KEY> once on the presenter's phone. */
 export async function GET(request: Request) {
   const key = new URL(request.url).searchParams.get('key') ?? undefined
   if (!isPresenterKey(key)) {

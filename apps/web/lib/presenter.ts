@@ -4,7 +4,7 @@ import {cookies} from 'next/headers'
 import {requiredEnv} from './sanity'
 
 /**
- * The presenter's phone gets a cookie once, from /stage/join?key=…, so its
+ * The presenter's phone gets a cookie once, from /join?key=…, so its
  * card taps control the stage. Anyone else who taps a card just sees the
  * character. Fine for a local demo; revisit before hosting.
  */
