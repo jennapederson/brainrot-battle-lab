@@ -20,6 +20,7 @@ export function StageView({
 }) {
   const fight = stage?.lastFight ?? null
   const previous = fight?.kind === 'rematch' ? stage?.previousFight ?? null : null
+  const onStage = stage ? Number(Boolean(stage.slotA)) + Number(Boolean(stage.slotB)) : 0
 
   return (
     <section className={styles.stage}>
@@ -41,9 +42,9 @@ export function StageView({
 
       <footer className={styles.footer}>
         {!stage && !error && 'Connecting…'}
-        {stage && !stage.slotA && (host ? 'Tap a card to begin' : 'Waiting for the first fighter')}
-        {stage?.slotA && !stage.slotB && (host ? 'Tap a second card' : 'Waiting for a challenger')}
-        {stage?.slotA && stage.slotB && !fight && (host ? 'Ready to fight' : 'The fight is about to start')}
+        {stage && onStage === 0 && (host ? 'Tap a card to begin' : 'Waiting for the first fighter')}
+        {onStage === 1 && (host ? 'Tap a second card' : 'Waiting for a challenger')}
+        {onStage === 2 && !fight && (host ? 'Ready to fight' : 'The fight is about to start')}
         {fight && <Verdict fight={fight} previous={previous} />}
         {error && <span className={styles.error}>{error}</span>}
       </footer>

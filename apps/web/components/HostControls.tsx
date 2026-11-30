@@ -5,7 +5,8 @@ import {postJson, useStage} from '@/lib/use-stage'
 
 /**
  * Shown on a card page only on the host's phone: where this card stands, a
- * button to put it on stage, and with both slots filled, Fight, then Rematch.
+ * button to put it on stage or take it off, and with both slots filled,
+ * Fight, then Rematch.
  * The NFC tap itself happens in /tap/<nfcId> before the page loads.
  */
 export function HostControls({characterId}: {characterId: string}) {
@@ -55,6 +56,11 @@ export function HostControls({characterId}: {characterId: string}) {
       {ready && fought && (
         <button className="button" disabled={busy} onClick={() => run('/api/fight', {kind: 'rematch'})}>
           Rematch
+        </button>
+      )}
+      {slot && (
+        <button className="button secondary" disabled={busy} onClick={() => run('/api/session/remove', {characterId})}>
+          Remove from stage
         </button>
       )}
       {error && <p className="error">{error}</p>}

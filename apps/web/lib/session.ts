@@ -77,6 +77,26 @@ export async function tapCard(characterId: string): Promise<StageState> {
 }
 
 /**
+ * Takes a card off stage. The other card keeps its slot and the next tap
+ * fills the empty one. Any fight result goes too, since it scored a matchup
+ * that no longer exists; re-adding the card starts over at Fight. Removing a
+ * card that isn't on stage does nothing.
+ */
+export async function removeCard(characterId: string): Promise<StageState> {
+  const stage = await getStage()
+  const inA = stage.slotA?.characterId === characterId
+  const inB = stage.slotB?.characterId === characterId
+  if (!inA && !inB) return stage
+  return saveStage({
+    ...stage,
+    slotA: inA ? null : stage.slotA,
+    slotB: inB ? null : stage.slotB,
+    lastFight: null,
+    previousFight: null,
+  })
+}
+
+/**
  * Scores the matchup on stage with the demo scenario (arena, chaos, seed)
  * against freshly published content. A rematch reuses the same inputs, so any
  * change in the result comes from content.

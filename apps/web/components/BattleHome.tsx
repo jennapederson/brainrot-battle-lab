@@ -59,7 +59,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
               Rematch
             </button>
           )}
-          {stage?.slotA && (
+          {(stage?.slotA || stage?.slotB) && (
             <button
               className={`button secondary ${styles.clear}`}
               disabled={Boolean(busy)}
@@ -76,7 +76,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
         <h2>The cards</h2>
         <p className="muted">
           {host
-            ? 'Click a card to put it on stage, like tapping its NFC tag.'
+            ? 'Click a card to put it on stage, like tapping its NFC tag. Click it again to take it off.'
             : 'Tap a card to see its profile.'}
         </p>
         <ul className={styles.grid}>
@@ -107,9 +107,13 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
                 {host ? (
                   <button
                     className={`${styles.card} ${slot ? styles.selected : ''}`}
-                    aria-label={slot ? `${card.name}, on stage in slot ${slot}` : `Put ${card.name} on stage`}
+                    aria-label={slot ? `Remove ${card.name} from stage (slot ${slot})` : `Put ${card.name} on stage`}
                     disabled={Boolean(busy)}
-                    onClick={() => run(`tap-${card.id}`, '/api/session/tap', {characterId: card.id})}
+                    onClick={() =>
+                      slot
+                        ? run(`remove-${card.id}`, '/api/session/remove', {characterId: card.id})
+                        : run(`tap-${card.id}`, '/api/session/tap', {characterId: card.id})
+                    }
                   >
                     {tile}
                   </button>
