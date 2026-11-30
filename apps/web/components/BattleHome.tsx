@@ -127,12 +127,6 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
             )
           })}
         </ul>
-        {!presenter && (
-          <p className="muted">
-            To control the stage from this device, open <code>/join?key=…</code> with the{' '}
-            <code>PRESENTER_KEY</code> from <code>apps/web/.env</code>.
-          </p>
-        )}
       </section>
     </div>
   )
