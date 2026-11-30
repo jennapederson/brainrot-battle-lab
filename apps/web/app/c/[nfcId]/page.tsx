@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import {Suspense} from 'react'
 import {HostControls} from '@/components/HostControls'
@@ -12,6 +13,9 @@ import {isHost} from '@/lib/host'
 export default function CardPage({params}: PageProps<'/c/[nfcId]'>) {
   return (
     <main>
+      <Link href="/" className="back">
+        <span aria-hidden>←</span> Battle stage
+      </Link>
       <Suspense fallback={<p className="muted">Loading card…</p>}>
         <Card params={params} />
       </Suspense>
