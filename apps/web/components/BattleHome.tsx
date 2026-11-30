@@ -45,7 +45,7 @@ export function BattleHome({presenter, cards}: {presenter: boolean; cards: Direc
 
   return (
     <div className={styles.page}>
-      <StageView stage={stage} error={error} />
+      <StageView stage={stage} error={error} presenter={presenter} />
 
       {presenter && (
         <div className={styles.controls}>

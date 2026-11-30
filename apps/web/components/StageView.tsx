@@ -4,8 +4,20 @@ import type {FighterResult} from '@brainrot/engine'
 import type {FightRecord, StageSlot, StageState} from '@/lib/session-types'
 import styles from './StageView.module.css'
 
-/** The projected battle: the two slots, the scores and breakdowns, and the verdict. */
-export function StageView({stage, error}: {stage: StageState | null; error: string | null}) {
+/**
+ * The projected battle: the two slots, the scores and breakdowns, and the
+ * verdict. The status line tells the presenter what to do next, and tells
+ * everyone else what the stage is waiting for.
+ */
+export function StageView({
+  stage,
+  error,
+  presenter,
+}: {
+  stage: StageState | null
+  error: string | null
+  presenter: boolean
+}) {
   const fight = stage?.lastFight ?? null
   const previous = fight?.kind === 'rematch' ? stage?.previousFight ?? null : null
 
@@ -29,9 +41,9 @@ export function StageView({stage, error}: {stage: StageState | null; error: stri
 
       <footer className={styles.footer}>
         {!stage && !error && 'Connecting…'}
-        {stage && !stage.slotA && 'Tap a card to begin'}
-        {stage?.slotA && !stage.slotB && 'Tap a second card'}
-        {stage?.slotA && stage.slotB && !fight && 'Ready to fight'}
+        {stage && !stage.slotA && (presenter ? 'Tap a card to begin' : 'Waiting for the first fighter')}
+        {stage?.slotA && !stage.slotB && (presenter ? 'Tap a second card' : 'Waiting for a challenger')}
+        {stage?.slotA && stage.slotB && !fight && (presenter ? 'Ready to fight' : 'The fight is about to start')}
         {fight && <Verdict fight={fight} previous={previous} />}
         {error && <span className={styles.error}>{error}</span>}
       </footer>
