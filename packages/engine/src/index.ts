@@ -9,7 +9,7 @@ export type {
   ValidationResult,
 } from './validate'
 export {findDemoSeed, findDemoSeedFor} from './demo-seed'
-export {GAME_CONTENT_QUERY, GAME_RULES_ID, ContentError, toGameContent} from './content'
+export {GAME_CONTENT_QUERY, GAME_RULES_ID, ContentError, fingerprint, toGameContent} from './content'
 export type {
   CharacterContent,
   DemoScenario,

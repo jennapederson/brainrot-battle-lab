@@ -99,7 +99,7 @@ export async function fight(kind: FightRecord['kind']): Promise<StageState> {
     at: new Date().toISOString(),
     arenaName: arenaName(content, scenario.arenaId),
     result,
-    revisions: {[a.id]: a.rev, [b.id]: b.rev},
+    revisions: {[a.id]: a.contentRevision, [b.id]: b.contentRevision},
   }
   return saveStage({...stage, lastFight: record, previousFight: stage.lastFight})
 }

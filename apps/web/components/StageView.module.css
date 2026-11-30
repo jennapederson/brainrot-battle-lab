@@ -205,3 +205,15 @@
     min-height: 0;
   }
 }
+
+.revision {
+  margin: 1vh 0 0;
+  color: var(--muted);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.changed {
+  color: var(--good);
+  font-weight: 700;
+}

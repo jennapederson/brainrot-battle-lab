@@ -71,6 +71,7 @@ function Fighter({
                 <p className={styles.before}>was {before.total}</p>
               )}
               <Breakdown result={result} />
+              <Revision fight={fight!} previous={previous} characterId={slot.characterId} />
             </>
           )}
         </>
@@ -78,6 +79,33 @@ function Fighter({
         <div className={styles.empty}>Waiting for a card</div>
       )}
     </section>
+  )
+}
+
+/** Proof the rematch read new content: the fighter's content revision, and the one before it. */
+function Revision({
+  fight,
+  previous,
+  characterId,
+}: {
+  fight: FightRecord
+  previous: FightRecord | null
+  characterId: string
+}) {
+  const now = fight.revisions[characterId]
+  const before = previous?.revisions[characterId]
+  if (!now) return null
+  const changed = before && before !== now
+  return (
+    <p className={`${styles.revision} ${changed ? styles.changed : ''}`}>
+      {changed ? (
+        <>
+          New content · rev {before.slice(0, 6)} → {now.slice(0, 6)}
+        </>
+      ) : (
+        <>Content rev {now.slice(0, 6)}</>
+      )}
+    </p>
   )
 }
 
@@ -107,6 +135,9 @@ function Verdict({fight, previous}: {fight: FightRecord; previous: FightRecord |
   const {result} = fight
   const headline = result.winner === 'draw' ? "It's a draw!" : `${result[result.winner].name} wins!`
   const flipped = previous && previous.result.winner !== result.winner
+  const contentChanged =
+    previous &&
+    Object.entries(fight.revisions).some(([id, rev]) => previous.revisions[id] && previous.revisions[id] !== rev)
   return (
     <div className={styles.verdict} key={fight.at}>
       <strong>{headline}</strong>
@@ -114,7 +145,9 @@ function Verdict({fight, previous}: {fight: FightRecord; previous: FightRecord |
         <span className={styles.subverdict}>
           {flipped
             ? 'Same cards. Same seed. Different content, different outcome.'
-            : 'Same cards, same seed, same content: same result.'}
+            : contentChanged
+              ? 'Same cards, same seed. New content, same winner.'
+              : 'Same cards, same seed, same content: same result.'}
         </span>
       )}
     </div>

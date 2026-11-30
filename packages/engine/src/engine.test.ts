@@ -5,6 +5,8 @@ import {
   findDemoSeed,
   findDemoSeedFor,
   runBattle,
+  toGameContent,
+  type RawGameContent,
   validateAbility,
   type Ability,
   type Fighter,
@@ -228,5 +230,56 @@ describe('validateAbility', () => {
     expect(result.checks.find((check) => check.id === 'arenas')?.message).toBe(
       'Unknown arenas: volcano',
     )
+  })
+})
+
+describe('content revision', () => {
+  const raw = (battleReadyAt: string | null, abilityRev = 'r1'): RawGameContent => ({
+    rules: {
+      tierValues: {minor: 10, major: 20, signature: 30},
+      abilityBudget: 30,
+      maxSignatureAbilities: 1,
+      chaosScale: 20,
+      demoScenario: {arenaId: 'underwater', chaos: 65, seed: DEMO_SEED},
+    },
+    arenas: [{_id: 'underwater', name: 'Underwater', slug: 'underwater', description: null}],
+    characters: [
+      {
+        _id: 'bombardiro',
+        _rev: 'c1',
+        name: 'Bombardiro',
+        slug: 'bombardiro',
+        nfcId: 'b-001',
+        tagline: null,
+        lore: null,
+        power: 80,
+        image: null,
+        arenaModifiers: [{arenaId: 'underwater', value: -15}],
+        abilities: [
+          {
+            _id: 'ability-1',
+            _rev: abilityRev,
+            name: 'Torpedo Dive',
+            description: null,
+            tier: 'signature',
+            arenaIds: ['underwater'],
+            battleReadyAt,
+          },
+        ],
+      },
+    ],
+  })
+  const revision = (r: RawGameContent) => toGameContent(r).characters[0].contentRevision
+
+  it('changes when an ability becomes battle ready', () => {
+    expect(revision(raw(null))).not.toBe(revision(raw('2026-11-28T00:00:00Z')))
+  })
+
+  it('ignores abilities that are not battle ready', () => {
+    expect(revision(raw(null, 'r1'))).toBe(revision(raw(null, 'r2')))
+  })
+
+  it('is stable for the same content', () => {
+    expect(revision(raw('2026-11-28T00:00:00Z'))).toBe(revision(raw('2026-11-28T00:00:00Z')))
   })
 })

@@ -1,7 +1,7 @@
 import {useQuery} from '@sanity/sdk-react'
 import {Card, Container, Heading, Stack, Text} from '@sanity/ui'
 import {Suspense, useState} from 'react'
-import {Abilities} from './Abilities'
+import {Pipeline} from './Pipeline'
 import {requestProposal, type AgentRequest, type AgentResult} from './agent'
 import {ProposalReview} from './ProposalReview'
 import {RequestForm} from './RequestForm'
@@ -64,13 +64,13 @@ export function ControlRoom() {
         {createdId && (
           <Card padding={4} radius={3} tone="positive">
             <Text>
-              Draft created as you. It isn&apos;t in the game until it&apos;s approved and
+              Draft created as you. It isn&apos;t in the game until it&apos;s approved, validated and
               published below.
             </Text>
           </Card>
         )}
 
-        <Abilities highlightId={createdId} />
+        <Pipeline highlightId={createdId} />
       </Stack>
     </Container>
   )

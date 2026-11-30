@@ -6,7 +6,7 @@ export interface FightRecord {
   at: string
   arenaName: string
   result: BattleResult
-  /** Published revision of each fighter's character and abilities when scored. */
+  /** Each fighter's content revision when scored (character plus battle-ready abilities), by character ID. */
   revisions: Record<string, string>
 }
 

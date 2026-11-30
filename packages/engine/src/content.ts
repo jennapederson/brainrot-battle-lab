@@ -68,6 +68,12 @@ export interface DemoScenario {
 export interface CharacterContent {
   id: string
   rev: string
+  /**
+   * Short fingerprint of everything that scores this character: the character
+   * document's revision plus each battle-ready ability's ID and revision. It
+   * changes when an ability is published and marked battle ready.
+   */
+  contentRevision: string
   name: string
   slug: string
   nfcId: string
@@ -135,9 +141,14 @@ function toCharacterContent(raw: RawCharacter): CharacterContent {
         ]
       : [],
   )
+  const battleReadyRevs = (raw.abilities ?? [])
+    .filter((ability) => ability.battleReadyAt)
+    .map((ability) => `${ability._id}@${ability._rev}`)
+    .sort()
   return {
     id: raw._id,
     rev: raw._rev,
+    contentRevision: fingerprint([raw._rev, ...battleReadyRevs].join('|')),
     name,
     slug: raw.slug ?? raw._id,
     nfcId: raw.nfcId ?? '',
@@ -159,4 +170,14 @@ function toCharacterContent(raw: RawCharacter): CharacterContent {
 function required<T>(value: T | null | undefined, field: string): T {
   if (value == null) throw new ContentError(`Game rules is missing ${field}`)
   return value
+}
+
+/** FNV-1a 32-bit hash as 8 hex characters. Not cryptographic; just a short label. */
+export function fingerprint(text: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(16).padStart(8, '0')
 }
