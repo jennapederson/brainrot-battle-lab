@@ -1,5 +1,6 @@
 {
   "name": "brainrot-battle-lab",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "workspaces": [
