@@ -1,11 +1,17 @@
 /**
- * Recomputes the demo seed and saves it to the published game rules, without
- * touching any other content. Run it after changing the engine's chaos rules.
+ * Recomputes the demo seed for a set's demo pair and saves it to the
+ * published game rules, without touching any other content. Run it after
+ * changing the engine's chaos rules, or to switch the scripted matchup
+ * between sets.
  *
- *   npm run set-demo-seed
+ *   npm run set-demo-seed                  the original set's pair (default)
+ *   npm run set-demo-seed -- --set test    the test set's pair
  */
 import {findDemoSeedFor, GAME_RULES_ID} from '@brainrot/engine'
 import {getCliClient} from 'sanity/cli'
+import {demoChaosTargets, ROSTER, setFromArgs} from './roster'
+
+const setName = setFromArgs()
 
 const client = getCliClient({apiVersion: '2026-11-25'})
 const rules = await client.fetch<{chaos: number; chaosScale: number} | null>(
@@ -14,12 +20,9 @@ const rules = await client.fetch<{chaos: number; chaosScale: number} | null>(
 )
 if (!rules) throw new Error(`No published "${GAME_RULES_ID}" document`)
 
-// Tralalero +3 and Bombardiro +5 chaos, whichever card is tapped first.
-const seed = findDemoSeedFor(rules.chaos, rules.chaosScale, {
-  'character-tralalero': 3,
-  'character-bombardiro': 5,
-})
+// The pair's first fighter +3 and second +5 chaos, whichever card is tapped first.
+const seed = findDemoSeedFor(rules.chaos, rules.chaosScale, demoChaosTargets(ROSTER[setName]))
 if (!seed) throw new Error('No demo seed found')
 
 await client.patch(GAME_RULES_ID).set({'demoScenario.seed': seed}).commit()
-console.log(`Demo seed set to ${seed} (${rules.chaos}% chaos)`)
+console.log(`Demo seed set to ${seed} for the "${setName}" set (${rules.chaos}% chaos)`)

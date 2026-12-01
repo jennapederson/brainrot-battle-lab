@@ -1,8 +1,9 @@
 /**
- * Runs the stage matchup against published content in Sanity and prints the
+ * Runs a set's demo pair against published content in Sanity and prints the
  * score breakdown. Use it to confirm the content and engine agree.
  *
- *   npm run check-demo
+ *   npm run check-demo                  the original set's pair (default)
+ *   npm run check-demo -- --set test    the test set's pair
  */
 import {
   GAME_CONTENT_QUERY,
@@ -12,6 +13,7 @@ import {
   type RawGameContent,
 } from '@brainrot/engine'
 import {getCliClient} from 'sanity/cli'
+import {ROSTER, setFromArgs} from './roster'
 
 // Published content only, bypassing the CDN so fresh publishes show up immediately.
 const client = getCliClient({apiVersion: '2026-11-25', perspective: 'published', useCdn: false})
@@ -20,13 +22,14 @@ const content = toGameContent(raw)
 const scenario = content.demoScenario
 if (!scenario) throw new Error('Game rules has no complete demo scenario')
 
-const bySlug = (slug: string) => {
-  const character = content.characters.find((c) => c.slug === slug)
-  if (!character) throw new Error(`No published character with slug "${slug}"`)
+const {demoPair} = ROSTER[setFromArgs()]
+const byId = (id: string) => {
+  const character = content.characters.find((c) => c.id === id)
+  if (!character) throw new Error(`No published character "${id}": seed the set first`)
   return character
 }
-const a = bySlug('tralalero-tralala')
-const b = bySlug('bombardiro-crocodilo')
+const a = byId(demoPair.first)
+const b = byId(demoPair.second)
 const arena = content.arenas.find((x) => x.id === scenario.arenaId)
 
 const result = runBattle({
