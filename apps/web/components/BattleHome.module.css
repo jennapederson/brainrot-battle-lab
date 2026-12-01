@@ -83,7 +83,7 @@
   border-color: var(--win);
 }
 
-/* Placeholder card art until real images are in Sanity. */
+/* Card art, cropped to 5:4 on Sanity's CDN; a letter on a gradient when a character has no image. */
 .art {
   position: relative;
   aspect-ratio: 5 / 4;
@@ -93,6 +93,14 @@
   color: var(--bg);
   font-size: 4.5rem;
   font-weight: 900;
+}
+
+.artImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .onStage {

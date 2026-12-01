@@ -4,6 +4,7 @@ import {Suspense} from 'react'
 import {HostControls} from '@/components/HostControls'
 import {findByNfcId, loadGameContent} from '@/lib/content'
 import {isHost} from '@/lib/host'
+import {cardArt} from '@/lib/image'
 
 /**
  * A card's profile, plus stage controls for the host. Viewing it never
@@ -31,13 +32,19 @@ async function Card({params}: Pick<PageProps<'/c/[nfcId]'>, 'params'>) {
 
   const {fighter} = character
   const arenaName = (id: string) => content.arenas.find((a) => a.id === id)?.name ?? id
+  // The profile panel is at most about 680px wide.
+  const art = cardArt(character.image, character.name, 680, 5 / 4)
 
   return (
     <div className="stack">
       <div className="panel stack">
-        <div className="avatar" aria-hidden>
-          {character.name.slice(0, 1)}
-        </div>
+        {art ? (
+          <img className="card-art" src={art.src} srcSet={art.srcSet} alt={art.alt} />
+        ) : (
+          <div className="avatar" aria-hidden>
+            {character.name.slice(0, 1)}
+          </div>
+        )}
         <h1>{character.name}</h1>
         {character.tagline && <p className="muted">{character.tagline}</p>}
         <p>

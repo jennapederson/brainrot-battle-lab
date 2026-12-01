@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import {useState} from 'react'
+import type {CardArt} from '@/lib/image'
 import type {StageState} from '@/lib/session-types'
 import {postJson, useStage} from '@/lib/use-stage'
 import styles from './BattleHome.module.css'
@@ -14,6 +15,8 @@ export interface DirectoryCard {
   tagline: string
   power: number
   arenaModifiers: {arenaName: string; value: number}[]
+  art: CardArt | null
+  stageArt: CardArt | null
 }
 
 /**
@@ -38,6 +41,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
     }
   }
 
+  const stageArt = Object.fromEntries(cards.flatMap((c) => (c.stageArt ? [[c.id, c.stageArt]] : [])))
   const ready = Boolean(stage?.slotA && stage?.slotB)
   const fought = Boolean(stage?.lastFight)
   const slotOf = (id: string) =>
@@ -45,7 +49,7 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
 
   return (
     <div className={styles.page}>
-      <StageView stage={stage} error={error} host={host} />
+      <StageView stage={stage} error={error} host={host} art={stageArt} />
 
       {host && (
         <div className={styles.controls}>
@@ -85,7 +89,11 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
             const tile = (
               <>
                 <div className={styles.art} aria-hidden>
-                  <span>{card.name.slice(0, 1)}</span>
+                  {card.art ? (
+                    <img className={styles.artImage} src={card.art.src} srcSet={card.art.srcSet} alt="" loading="lazy" />
+                  ) : (
+                    <span>{card.name.slice(0, 1)}</span>
+                  )}
                   {slot && <span className={styles.onStage}>Slot {slot}</span>}
                 </div>
                 <div className={styles.info}>

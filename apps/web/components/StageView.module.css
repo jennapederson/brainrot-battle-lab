@@ -79,6 +79,23 @@
   color: var(--bg);
 }
 
+/* Card art: 5:4, cropped on Sanity's CDN. */
+.art {
+  width: min(100%, clamp(160px, 26vw, 420px));
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+}
+
+.a .art {
+  outline: 3px solid var(--a);
+}
+
+.b .art {
+  outline: 3px solid var(--b);
+}
+
 .a .avatar {
   background: var(--a);
 }

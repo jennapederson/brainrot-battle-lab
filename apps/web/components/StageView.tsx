@@ -1,6 +1,7 @@
 'use client'
 
 import type {FighterResult} from '@brainrot/engine'
+import type {CardArt} from '@/lib/image'
 import type {FightRecord, StageSlot, StageState} from '@/lib/session-types'
 import styles from './StageView.module.css'
 
@@ -13,10 +14,13 @@ export function StageView({
   stage,
   error,
   host,
+  art = {},
 }: {
   stage: StageState | null
   error: string | null
   host: boolean
+  /** Card art by character ID; a fighter without art shows its initial. */
+  art?: Record<string, CardArt>
 }) {
   const fight = stage?.lastFight ?? null
   const previous = fight?.kind === 'rematch' ? stage?.previousFight ?? null : null
@@ -35,9 +39,9 @@ export function StageView({
       </header>
 
       <div className={styles.matchup}>
-        <Fighter side="a" slot={stage?.slotA ?? null} fight={fight} previous={previous} />
+        <Fighter side="a" slot={stage?.slotA ?? null} fight={fight} previous={previous} art={art} />
         <div className={styles.vs}>VS</div>
-        <Fighter side="b" slot={stage?.slotB ?? null} fight={fight} previous={previous} />
+        <Fighter side="b" slot={stage?.slotB ?? null} fight={fight} previous={previous} art={art} />
       </div>
 
       <footer className={styles.footer}>
@@ -57,12 +61,15 @@ function Fighter({
   slot,
   fight,
   previous,
+  art,
 }: {
   side: 'a' | 'b'
   slot: StageSlot | null
   fight: FightRecord | null
   previous: FightRecord | null
+  art: Record<string, CardArt>
 }) {
+  const cardArt = slot ? art[slot.characterId] : undefined
   const result = fight?.result[side]
   const won = fight?.result.winner === side
   const before = previous?.result[side]
@@ -71,7 +78,11 @@ function Fighter({
     <section className={`${styles.fighter} ${styles[side]} ${won ? styles.won : ''}`}>
       {slot ? (
         <>
-          <div className={styles.avatar}>{slot.name.slice(0, 1)}</div>
+          {cardArt ? (
+            <img className={styles.art} src={cardArt.src} srcSet={cardArt.srcSet} alt={cardArt.alt} />
+          ) : (
+            <div className={styles.avatar}>{slot.name.slice(0, 1)}</div>
+          )}
           <h2 className={styles.name}>{slot.name}</h2>
           <p className={styles.tagline}>{slot.tagline}</p>
           {result && (
