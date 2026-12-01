@@ -24,11 +24,11 @@ The higher score wins, and the stage shows the full breakdown so you can see exa
 
 ## The rematch
 
-The demo matchup is Tralalero Tralala against Bombardiro Crocodilo, underwater at 65% chaos. Tralalero wins **93–70**.
+The demo matchup is Puffington Snorkel, a pufferfish in a brass diving helmet, against Baron Blimpwhisker, a walrus who floats like a blimp, underwater at 65% chaos. Puffington wins **93–70**.
 
-Then an editor opens the Battle Control Room and asks an agent for a new underwater ability for Bombardiro. The agent reads the characters, abilities and rules through Sanity Context and proposes a signature ability that fits the lore. The editor reviews it, approves it and publishes it, and a Sanity Function marks it battle ready.
+Then an editor opens the Battle Control Room and asks an agent for a new underwater ability for the Baron. The agent reads the characters, abilities and rules through Sanity Context and proposes a signature ability that fits the lore. The editor reviews it, approves it and publishes it, and a Sanity Function marks it battle ready.
 
-The host presses **Rematch**: same cards, same arena, same chaos, same seed. Bombardiro now wins **93–100**. Same cards, same code, different content, different outcome.
+The host presses **Rematch**: same cards, same arena, same chaos, same seed. The Baron now wins **93–100**. Same cards, same code, different content, different outcome.
 
 ## What it shows
 
@@ -50,7 +50,9 @@ For the concept and roadmap, see [brainrot-battle-lab-plan.md](brainrot-battle-l
 
 ## Characters and artwork
 
-Italian Brainrot is a meme ecosystem, and the purchased cards are used as props for this demo only. Game stats are invented, not official card data.
+The game's ten characters are original, invented for this demo, with invented stats. Their card art was generated with AI through Sanity's image generation (Agent Actions) and is kept in [apps/studio/seed/images](apps/studio/seed/images), so seeding never needs to generate it again. The art is provided as is; the MIT license covers the code. See the [note on the art](apps/studio/seed/images/README.md).
+
+Italian Brainrot is a meme ecosystem. The purchased Italian Brainrot cards are used as props only, and their two characters are kept as an optional test set; their stats are invented, not official card data.
 
 ## License
 

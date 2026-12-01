@@ -27,6 +27,8 @@ export interface CharacterSeed {
   power: number
   /** Arena ID to modifier. */
   modifiers: Record<string, number>
+  /** Alt text for the card art in `seed/images/<slug>.jpg`, when the set has art. */
+  imageAlt?: string
 }
 
 export interface ArenaSeed {
@@ -89,6 +91,7 @@ const original: RosterSet = {
         'helmet heats up like a kettle, and Puffington deflates fast.',
       power: 70,
       modifiers: {[UNDERWATER]: 20, [VOLCANO]: -10},
+      imageAlt: 'A spiky pufferfish in a brass diving helmet, bouncing off a rock underwater',
     },
     {
       id: 'character-baron-blimpwhisker',
@@ -104,6 +107,7 @@ const original: RosterSet = {
         'his breath, and how to haul himself down with his tusks.',
       power: 80,
       modifiers: {[UNDERWATER]: -15, [SKY]: 15, [CITY]: -10, [VOLCANO]: -10},
+      imageAlt: 'A walrus inflated like a blimp, floating tusks first above the rooftops',
     },
     {
       id: 'character-molten-mabel',
@@ -117,6 +121,7 @@ const original: RosterSet = {
         'shell fizzles into a sad cloud of steam.',
       power: 68,
       modifiers: {[VOLCANO]: 25, [UNDERWATER]: -20},
+      imageAlt: 'A snail whose shell is a small smoking volcano, on a lava-lit crater rim',
     },
     {
       id: 'character-sergeant-sprinkles',
@@ -130,6 +135,7 @@ const original: RosterSet = {
         'the sprinkles start to melt, and so does the discipline.',
       power: 72,
       modifiers: {[CITY]: 15, [VOLCANO]: -10},
+      imageAlt: 'A stern hedgehog with candy-sprinkle spines and a drill sergeant\'s hat on a city street',
     },
     {
       id: 'character-conehorn',
@@ -143,6 +149,7 @@ const original: RosterSet = {
         'In the open sky there is nothing to direct and nothing to swim in.',
       power: 68,
       modifiers: {[UNDERWATER]: 10, [CITY]: 10, [SKY]: -20},
+      imageAlt: 'A narwhal with a traffic cone for a horn, leaping out of a city canal',
     },
     {
       id: 'character-gloria-glimmerwing',
@@ -156,6 +163,7 @@ const original: RosterSet = {
         'her beam. Underwater the lamp still shines, just not very far.',
       power: 64,
       modifiers: {[SKY]: 15, [CITY]: 15, [UNDERWATER]: -5},
+      imageAlt: 'A firefly with a lighthouse lamp for a tail, shining over a neon city at night',
     },
     {
       id: 'character-bunsley-breadbison',
@@ -169,6 +177,7 @@ const original: RosterSet = {
         'horns to hooves.',
       power: 75,
       modifiers: {[VOLCANO]: 15, [UNDERWATER]: -20},
+      imageAlt: 'A bison made of crusty sourdough charging across a glowing volcanic landscape',
     },
     {
       id: 'character-professor-quillsworth',
@@ -182,6 +191,7 @@ const original: RosterSet = {
         'Near a volcano the ink boils and the notes are ruined.',
       power: 68,
       modifiers: {[SKY]: 10, [CITY]: 10, [VOLCANO]: -15},
+      imageAlt: 'A porcupine owl with fountain-pen quills and spectacles, gliding over moonlit rooftops',
     },
     {
       id: 'character-gumbolt',
@@ -195,6 +205,7 @@ const original: RosterSet = {
         'roll on, so it just drops, and underwater the gumballs start to dissolve.',
       power: 72,
       modifiers: {[CITY]: 20, [SKY]: -15, [UNDERWATER]: -10},
+      imageAlt: 'An armadillo with a gumball-machine shell rolling down a city street, scattering gumballs',
     },
     {
       id: 'character-stormy-mcdrizzle',
@@ -208,6 +219,7 @@ const original: RosterSet = {
         'very bald, very annoyed llama.',
       power: 70,
       modifiers: {[SKY]: 20, [UNDERWATER]: 5, [VOLCANO]: -20},
+      imageAlt: 'A llama whose wool is a small rain cloud, floating among the clouds',
     },
   ],
 }
