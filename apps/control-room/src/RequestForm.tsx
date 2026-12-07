@@ -77,7 +77,7 @@ export function RequestForm({
           <Field label="Direction for the agent (optional)">
             <TextInput
               value={note}
-              placeholder="e.g. lean into the crocodile side"
+              placeholder="e.g. draw on their lore, or turn their weakness in this arena into a strength"
               onChange={(e) => setNote(e.currentTarget.value)}
             />
           </Field>
