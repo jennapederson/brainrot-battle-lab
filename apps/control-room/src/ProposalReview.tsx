@@ -1,12 +1,14 @@
+import {ABILITY_WORKFLOW} from '@brainrot/engine'
 import {createDocument, useApplyDocumentActions} from '@sanity/sdk-react'
 import {Badge, Box, Button, Card, Flex, Heading, Stack, Text} from '@sanity/ui'
 import {useState} from 'react'
 import type {AgentResult} from './agent'
+import {abilityRef, useAbilityEngine} from './workflow'
 
 /**
  * Step 2: the editor reviews the agent's proposal and its rule checks. Creating
  * the draft is the editor's action, under the editor's identity: the agent
- * never writes.
+ * never writes. Creating it also starts the ability's approval workflow.
  */
 export function ProposalReview({
   result,
@@ -20,6 +22,7 @@ export function ProposalReview({
   onDiscard: () => void
 }) {
   const apply = useApplyDocumentActions()
+  const engine = useAbilityEngine()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const {proposal, validation, steps} = result
@@ -37,11 +40,19 @@ export function ProposalReview({
             description: proposal.description,
             tier: proposal.tier,
             character: {_type: 'reference', _ref: proposal.characterId},
-            arenas: proposal.arenaIds.map((id) => ({_type: 'reference', _ref: id, _key: id})),
+            arenas: proposal.arenaIds.map((id) => ({
+              _type: 'reference',
+              _ref: id,
+              _key: id,
+            })),
             loreRationale: proposal.loreRationale,
           },
         ),
       )
+      await engine.startInstance({
+        definition: ABILITY_WORKFLOW,
+        initialFields: [{type: 'subject', name: 'subject', value: abilityRef(documentId)}],
+      })
       onDraftCreated(documentId)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))

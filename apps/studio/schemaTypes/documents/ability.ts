@@ -9,7 +9,7 @@ export const ability = defineType({
     {
       name: 'workflow',
       title: 'Review workflow',
-      description: 'Set by the Battle Control Room and the battle-ready Function.',
+      description: 'Set by the battle-ready Function. Approval lives on the ability-approval workflow.',
       options: {collapsible: true, collapsed: false},
     },
   ],
@@ -56,18 +56,6 @@ export const ability = defineType({
       type: 'text',
       rows: 3,
       description: 'Why this ability fits the character’s lore.',
-    }),
-    defineField({
-      name: 'approvedBy',
-      type: 'string',
-      fieldset: 'workflow',
-      readOnly: true,
-    }),
-    defineField({
-      name: 'approvedAt',
-      type: 'datetime',
-      fieldset: 'workflow',
-      readOnly: true,
     }),
     defineField({
       name: 'battleReadyAt',

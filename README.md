@@ -33,7 +33,7 @@ The host presses **Rematch**: same cards, same arena, same chaos, same seed. The
 ## What it shows
 
 - **Agentic CMS:** an agent grounded in Sanity Context proposes structured content. It never writes; the editor decides.
-- **Content automation:** approval, validation, publishing and a battle-ready Function, shown as a live pipeline.
+- **Content automation:** approval, validation, publishing and a battle-ready Function, run as a Sanity Workflows instance and shown as a live pipeline.
 - **A custom editorial app:** the Battle Control Room, built with the Sanity App SDK.
 
 ## What's in the repo

@@ -1,19 +1,30 @@
 /**
- * Step 3: every ability with its approval pipeline. Each step reflects real
- * document state, kept live by the App SDK:
+ * Step 3: every ability with its approval pipeline, driven by the ability's
+ * Sanity Workflows instance (ability-approval, see apps/studio/workflows).
+ * The tracker shows the instance's stage, kept live by the App SDK adapter:
  *
- *   Suggested     the ability exists (created as the editor from the agent's proposal)
- *   Approved      approvedBy and approvedAt are set
- *   Validated     the engine's rules pass right now, counting drafts as well as published abilities
- *   Published     the published version is current (no unpublished draft changes)
- *   Battle ready  the battle-ready Function set battleReadyAt, after re-checking the rules
+ *   Suggested     the instance started when the editor created the draft
+ *   Approved      the editor fired Approve; the workflow records who
+ *   Validated     the engine's rules pass, counting drafts as well as published
+ *                 abilities; the Control Room fires Validate itself when they do
+ *   Published     the editor published, then the Control Room fired Publish
+ *   Battle ready  the battle-ready Function set battleReadyAt and ticked the instance
  *
- * Publish is only enabled once the ability is approved and validated.
+ * Publish is only offered once the instance reaches Validated.
  */
-import {isTier, validateAbility, type Ability, type GameRules, type ValidationResult} from '@brainrot/engine'
+import {
+  ABILITY_ACTIONS,
+  ABILITY_STAGES,
+  ABILITY_WORKFLOW,
+  isTier,
+  validateAbility,
+  type Ability,
+  type AbilityStage,
+  type GameRules,
+  type ValidationResult,
+} from '@brainrot/engine'
 import {
   deleteDocument,
-  editDocument,
   publishDocument,
   useApplyDocumentActions,
   useCurrentUser,
@@ -23,7 +34,10 @@ import {
   type DocumentHandle,
 } from '@sanity/sdk-react'
 import {Badge, Box, Button, Card, Flex, Heading, Spinner, Stack, Text} from '@sanity/ui'
-import {Suspense, useState} from 'react'
+import {errorMessage, type Engine} from '@sanity/workflows'
+import {useWorkflowInstances, useWorkflowSession} from '@sanity/workflows-ui/sdk'
+import {Suspense, useEffect, useRef, useState} from 'react'
+import {abilityRef, useAbilityEngine} from './workflow'
 
 export function Pipeline({highlightId}: {highlightId: string | null}) {
   return (
@@ -63,20 +77,21 @@ interface AbilityData {
   characterName?: string
   arenaIds?: string[]
   arenaNames?: string[]
-  approvedBy?: string
-  approvedAt?: string
   battleReadyAt?: string
   _status?: {lastEditedDraftAt?: string; lastEditedPublishedAt?: string}
 }
 
 const ABILITY_PROJECTION = `{
-  name, description, tier, approvedBy, approvedAt, battleReadyAt,
+  name, description, tier, battleReadyAt,
   "characterId": character._ref, "characterName": character->name,
   "arenaIds": arenas[]._ref, "arenaNames": arenas[]->name
 }`
 
 function AbilityCard({handle, highlighted}: {handle: DocumentHandle; highlighted: boolean}) {
-  const {data} = useDocumentProjection<AbilityData>({...handle, projection: ABILITY_PROJECTION})
+  const {data} = useDocumentProjection<AbilityData>({
+    ...handle,
+    projection: ABILITY_PROJECTION,
+  })
   if (!data) return null
   return (
     <Card padding={4} border radius={3} tone={highlighted ? 'positive' : 'default'}>
@@ -87,15 +102,23 @@ function AbilityCard({handle, highlighted}: {handle: DocumentHandle; highlighted
           </Text>
           {data.tier && <Badge>{data.tier}</Badge>}
           {data.characterName && <Badge>{data.characterName}</Badge>}
-          {data.arenaNames?.map((name) => <Badge key={name}>{name}</Badge>)}
+          {data.arenaNames?.map((name) => (
+            <Badge key={name}>{name}</Badge>
+          ))}
         </Flex>
         {data.description && (
           <Text size={1} muted>
             {data.description}
           </Text>
         )}
-        <Suspense fallback={<Text muted size={1}>Checking the rules…</Text>}>
-          <PipelineControls handle={handle} data={data} />
+        <Suspense
+          fallback={
+            <Text muted size={1}>
+              Checking the rules…
+            </Text>
+          }
+        >
+          <AbilityWorkflow handle={handle} data={data} />
         </Suspense>
       </Stack>
     </Card>
@@ -106,7 +129,12 @@ interface RulesContext {
   rules: GameRules | null
   characterIds: string[]
   arenaIds: string[]
-  abilities: {_id: string; name: string | null; tier: string | null; arenaIds: string[] | null}[]
+  abilities: {
+    _id: string
+    name: string | null
+    tier: string | null
+    arenaIds: string[] | null
+  }[]
 }
 
 // Drafts perspective: other abilities count against the budget even before they're published.
@@ -128,7 +156,15 @@ function useValidation(handle: DocumentHandle, data: AbilityData): ValidationRes
   if (!context.rules) return null
   const existingAbilities: Ability[] = context.abilities.flatMap((a) =>
     a.tier && isTier(a.tier)
-      ? [{id: publishedId(a._id), name: a.name ?? '', tier: a.tier, arenaIds: a.arenaIds ?? [], battleReady: true}]
+      ? [
+          {
+            id: publishedId(a._id),
+            name: a.name ?? '',
+            tier: a.tier,
+            arenaIds: a.arenaIds ?? [],
+            battleReady: true,
+          },
+        ]
       : [],
   )
   return validateAbility(
@@ -151,43 +187,78 @@ function useValidation(handle: DocumentHandle, data: AbilityData): ValidationRes
 
 type StepState = 'done' | 'current' | 'blocked' | 'waiting' | 'todo'
 
-function PipelineControls({handle, data}: {handle: DocumentHandle; data: AbilityData}) {
+/** Finds the ability's approval instance (the newest one not aborted) and renders its pipeline. */
+function AbilityWorkflow({handle, data}: {handle: DocumentHandle; data: AbilityData}) {
+  const engine = useAbilityEngine()
+  const {instances, loading, error} = useWorkflowInstances({
+    engine,
+    documents: [abilityRef(handle.documentId).id],
+    filter: 'definition == $definition && !defined(abortedAt)',
+    params: {definition: ABILITY_WORKFLOW},
+  })
+  const [starting, setStarting] = useState(false)
+
+  if (error) return <Text size={1}>Could not load its workflow: {errorMessage(error)}</Text>
+  if (loading || !instances)
+    return (
+      <Text muted size={1}>
+        Loading its workflow…
+      </Text>
+    )
+  const instance = instances.at(-1)
+  if (!instance) {
+    const start = async () => {
+      setStarting(true)
+      try {
+        await engine.startInstance({
+          definition: ABILITY_WORKFLOW,
+          initialFields: [
+            {
+              type: 'subject',
+              name: 'subject',
+              value: abilityRef(handle.documentId),
+            },
+          ],
+        })
+      } finally {
+        setStarting(false)
+      }
+    }
+    return (
+      <Flex gap={2} align="center" wrap="wrap">
+        <Text muted size={1}>
+          This ability has no approval workflow.
+        </Text>
+        <Button mode="ghost" text="Start approval" loading={starting} onClick={start} />
+      </Flex>
+    )
+  }
+  return <InstanceControls engine={engine} instanceId={instance._id} handle={handle} data={data} />
+}
+
+function InstanceControls({
+  engine,
+  instanceId,
+  handle,
+  data,
+}: {
+  engine: Engine
+  instanceId: string
+  handle: DocumentHandle
+  data: AbilityData
+}) {
+  const session = useWorkflowSession({engine, instanceId})
   const validation = useValidation(handle, data)
   const user = useCurrentUser()
   const apply = useApplyDocumentActions()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const hasDraft = Boolean(data._status?.lastEditedDraftAt)
-  const isPublished = Boolean(data._status?.lastEditedPublishedAt)
-  const approved = Boolean(data.approvedAt)
+  const instance = session.evaluation?.instance
+  const stage = instance?.currentStage as AbilityStage | undefined
+  const at = stage ? ABILITY_STAGES.indexOf(stage) : -1
   const valid = Boolean(validation?.ok)
-  const published = isPublished && !hasDraft
-  const battleReady = Boolean(data.battleReadyAt)
-
-  const steps: {label: string; state: StepState; detail?: string}[] = [
-    {label: 'Suggested', state: 'done'},
-    {
-      label: 'Approved',
-      state: approved ? 'done' : 'current',
-      detail: approved ? `by ${data.approvedBy}` : undefined,
-    },
-    {
-      label: 'Validated',
-      state: !approved ? 'todo' : valid ? 'done' : 'blocked',
-      detail: approved && !valid ? 'rules fail' : undefined,
-    },
-    {
-      label: 'Published',
-      state: published ? 'done' : approved && valid ? 'current' : 'todo',
-      detail: isPublished && hasDraft ? 'unpublished changes' : undefined,
-    },
-    {
-      label: 'Battle ready',
-      state: battleReady && published ? 'done' : published ? 'waiting' : 'todo',
-      detail: published && !battleReady ? 'Function running…' : undefined,
-    },
-  ]
+  const hasDraft = Boolean(data._status?.lastEditedDraftAt)
 
   async function run(name: string, action: () => Promise<unknown>) {
     setBusy(name)
@@ -201,20 +272,77 @@ function PipelineControls({handle, data}: {handle: DocumentHandle; data: Ability
     }
   }
 
-  const approve = () =>
-    run('approve', () =>
-      apply(
-        editDocument(handle, {
-          set: {approvedBy: user?.name ?? user?.id ?? 'unknown', approvedAt: new Date().toISOString()},
-        }),
-      ),
+  // Validated is the engine's rules, which only run here: fire Validate once they pass.
+  const validateFired = useRef<string | null>(null)
+  useEffect(() => {
+    if (stage !== 'approved' || !valid || busy || !instance) return
+    if (validateFired.current === instance._rev) return
+    validateFired.current = instance._rev
+    void run('validate', () => session.fireAction(ABILITY_ACTIONS.validate))
+  })
+
+  // The Function ticks the instance after it sets battleReadyAt. If this page
+  // sees battleReadyAt first, tick it too; a tick that changes nothing is free.
+  const ticked = useRef(false)
+  useEffect(() => {
+    if (stage !== 'published' || !data.battleReadyAt || ticked.current) return
+    ticked.current = true
+    void session.tick()
+  })
+
+  if (session.invalid) return <Text size={1}>Unreadable workflow: {session.invalid.message}</Text>
+  if (session.error) return <Text size={1}>Could not load the workflow: {errorMessage(session.error)}</Text>
+  if (session.evaluationError) {
+    return <Text size={1}>Could not evaluate the workflow: {errorMessage(session.evaluationError)}</Text>
+  }
+  if (!session.ready || !instance || at < 0)
+    return (
+      <Text muted size={1}>
+        Loading its workflow…
+      </Text>
     )
+
+  const approver = instance.fields.find((f) => f.name === 'approver')?.value as {id?: string} | undefined
+  const steps: {label: string; state: StepState; detail?: string}[] = [
+    {label: 'Suggested', state: 'done'},
+    {
+      label: 'Approved',
+      state: at >= 1 ? 'done' : 'current',
+      detail: at >= 1 && approver?.id ? (approver.id === user?.id ? 'by you' : 'by an editor') : undefined,
+    },
+    {
+      label: 'Validated',
+      state: at >= 2 ? 'done' : at === 1 ? (valid ? 'waiting' : 'blocked') : 'todo',
+      detail: at === 1 && !valid ? 'rules fail' : undefined,
+    },
+    {
+      label: 'Published',
+      state: at >= 3 ? 'done' : at === 2 ? 'current' : 'todo',
+    },
+    {
+      label: 'Battle ready',
+      state: at >= 4 ? 'done' : at === 3 ? 'waiting' : 'todo',
+      detail: at === 3 ? 'Function running…' : undefined,
+    },
+  ]
+
+  const approve = () => run('approve', () => session.fireAction(ABILITY_ACTIONS.approve))
+  const publish = () =>
+    run('publish', async () => {
+      if (hasDraft) await apply(publishDocument(handle))
+      await session.fireAction(ABILITY_ACTIONS.publish)
+    })
+  const remove = () =>
+    run('delete', async () => {
+      if (!instance.completedAt) await engine.abortInstance({instanceId, reason: 'Ability deleted'})
+      await apply(deleteDocument(handle))
+    })
 
   return (
     <Stack gap={4}>
       <Tracker steps={steps} />
 
-      {approved && validation && !published && (
+      {(stage === 'approved' || stage === 'validated') && validation && (
         <Stack gap={2}>
           {validation.checks.map((check) => (
             <Text key={check.id} size={1}>
@@ -226,35 +354,39 @@ function PipelineControls({handle, data}: {handle: DocumentHandle; data: Ability
       )}
 
       <Flex gap={2} wrap="wrap">
-        {!approved && (
-          <Button tone="primary" text="Approve" loading={busy === 'approve'} disabled={Boolean(busy)} onClick={approve} />
+        {stage === 'suggested' && (
+          <Button
+            tone="primary"
+            text="Approve"
+            loading={busy === 'approve'}
+            disabled={Boolean(busy)}
+            onClick={approve}
+          />
         )}
-        {approved && hasDraft && (
+        {stage === 'validated' && (
           <Button
             tone="positive"
             text="Publish"
             loading={busy === 'publish'}
             disabled={Boolean(busy) || !valid}
-            onClick={() => run('publish', () => apply(publishDocument(handle)))}
+            onClick={publish}
           />
         )}
-        <Button
-          mode="ghost"
-          tone="critical"
-          text="Delete"
-          disabled={Boolean(busy)}
-          onClick={() => run('delete', () => apply(deleteDocument(handle)))}
-        />
+        <Button mode="ghost" tone="critical" text="Delete" disabled={Boolean(busy)} onClick={remove} />
       </Flex>
-      {approved && hasDraft && !valid && (
-        <Text size={1}>Publishing is blocked until the rules pass.</Text>
-      )}
+      {stage === 'approved' && !valid && <Text size={1}>Validation is blocked until the rules pass.</Text>}
       {error && <Text size={1}>{error}</Text>}
     </Stack>
   )
 }
 
-const STEP_STYLE: Record<StepState, {icon: string; tone: 'positive' | 'primary' | 'critical' | 'caution' | 'default'}> = {
+const STEP_STYLE: Record<
+  StepState,
+  {
+    icon: string
+    tone: 'positive' | 'primary' | 'critical' | 'caution' | 'default'
+  }
+> = {
   done: {icon: '✓', tone: 'positive'},
   current: {icon: '●', tone: 'primary'},
   blocked: {icon: '✕', tone: 'critical'},
