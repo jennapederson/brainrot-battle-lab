@@ -18,7 +18,8 @@
     "check-demo": "npm run check-demo --workspace studio --",
     "web:dev": "npm run dev --workspace web",
     "control-room:dev": "npm run dev --workspace control-room -- --port 3334",
-    "set-demo-seed": "npm run set-demo-seed --workspace studio --"
+    "set-demo-seed": "npm run set-demo-seed --workspace studio --",
+    "reset-demo": "npm run reset-demo --workspace studio --"
   },
   "devDependencies": {
     "@sanity/blueprints": "0.35.0",
