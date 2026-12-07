@@ -15,6 +15,8 @@ export default defineCliConfig({
   // Deploys create or update the Studio at <host>.sanity.studio. If unset, deploy asks.
   studioHost: process.env.SANITY_STUDIO_HOSTNAME,
   deployment: {
+    // The deployed Studio's application ID, so deploys don't ask for it. If unset, deploy asks.
+    appId: process.env.SANITY_STUDIO_APP_ID,
     /**
      * Enable auto-updates for studios.
      * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56
