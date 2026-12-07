@@ -52,7 +52,7 @@ For the concept and roadmap, see [brainrot-battle-lab-plan.md](brainrot-battle-l
 
 The game's ten characters are original, invented for this demo, with invented stats. Their card art was generated with AI through Sanity's image generation (Agent Actions) and is kept in [apps/studio/seed/images](apps/studio/seed/images), so seeding never needs to generate it again. The art is provided as is; the MIT license covers the code. See the [note on the art](apps/studio/seed/images/README.md).
 
-Italian Brainrot is a meme ecosystem. The purchased Italian Brainrot cards are used as props only, and their two characters are kept as an optional test set; their stats are invented, not official card data.
+Italian Brainrot is a meme ecosystem. The game takes its spirit, not its characters: no existing character, card or artwork appears in it.
 
 ## License
 

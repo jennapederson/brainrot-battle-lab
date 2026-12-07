@@ -1,8 +1,7 @@
 /**
  * Puts the demo back to its opening state in one command:
  *
- *   npm run reset-demo                  the original set (default)
- *   npm run reset-demo -- --set test    the test set
+ *   npm run reset-demo                  reset
  *   npm run reset-demo -- --dry-run     show what would change, change nothing
  *
  * 1. Deletes every ability on the demo pair's characters: published, drafts
@@ -22,17 +21,16 @@ import {fileURLToPath} from 'node:url'
 import {parseEnv} from 'node:util'
 import {getCliClient} from 'sanity/cli'
 import {DEMO_OPENING, runDemoBattle} from './demo-battle'
-import {ROSTER, setFromArgs} from './roster'
+import {ROSTER} from './roster'
 
 const dryRun = process.argv.includes('--dry-run')
-const set = ROSTER[setFromArgs()]
 const client = getCliClient({apiVersion: '2026-11-25', useCdn: false})
 const STAGE_SESSION_ID = 'stage.session'
 
 // 1. Abilities on the demo pair, in every perspective.
 const abilities = await client.fetch<{_id: string; name?: string}[]>(
   '*[_type == "ability" && character._ref in $ids]{_id, name}',
-  {ids: [set.demoPair.first, set.demoPair.second]},
+  {ids: [ROSTER.demoPair.first, ROSTER.demoPair.second]},
   {perspective: 'raw'},
 )
 if (abilities.length === 0) {
@@ -83,7 +81,7 @@ if (dryRun) {
 }
 
 // 3. Check the opening matchup.
-const {result, summary} = await runDemoBattle(client, set)
+const {result, summary} = await runDemoBattle(client)
 console.log(`\n${summary}`)
 const isOpening = result.a.total === DEMO_OPENING.a && result.b.total === DEMO_OPENING.b
 if (dryRun) {

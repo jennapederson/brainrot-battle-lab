@@ -1,5 +1,5 @@
 /**
- * Scores a set's demo pair against published content, shared by the
+ * Scores the demo pair against published content, shared by the
  * check-demo and reset-demo scripts.
  */
 import {
@@ -11,12 +11,12 @@ import {
   type RawGameContent,
 } from '@brainrot/engine'
 import type {SanityClient} from '@sanity/client'
-import type {RosterSet} from './roster'
+import {ROSTER} from './roster'
 
 /** The scripted opening result: the first fighter wins 93–70. */
 export const DEMO_OPENING = {a: 93, b: 70}
 
-export async function runDemoBattle(client: SanityClient, set: RosterSet) {
+export async function runDemoBattle(client: SanityClient) {
   // Published content only, bypassing the CDN so fresh publishes show up immediately.
   const raw = await client
     .withConfig({perspective: 'published', useCdn: false})
@@ -27,11 +27,11 @@ export async function runDemoBattle(client: SanityClient, set: RosterSet) {
 
   const byId = (id: string) => {
     const character = content.characters.find((c) => c.id === id)
-    if (!character) throw new Error(`No published character "${id}": seed the set first`)
+    if (!character) throw new Error(`No published character "${id}": seed first`)
     return character
   }
-  const a = byId(set.demoPair.first)
-  const b = byId(set.demoPair.second)
+  const a = byId(ROSTER.demoPair.first)
+  const b = byId(ROSTER.demoPair.second)
   const arena = content.arenas.find((x) => x.id === scenario.arenaId)
   const result = runBattle({a: a.fighter, b: b.fighter, ...scenario, rules: content.rules})
   return {

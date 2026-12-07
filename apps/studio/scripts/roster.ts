@@ -1,21 +1,14 @@
 /**
- * The seedable character sets, shared by the seed, set-demo-seed and
- * check-demo scripts.
+ * The roster: ten original characters and four arenas, shared by the seed,
+ * set-demo-seed, check-demo and reset-demo scripts. The characters and their
+ * designs are invented for this game.
  *
- * - `original`: ten original characters and four arenas, for the demo. The
- *   characters and their designs are invented for this game.
- * - `test`: the two Italian Brainrot characters from the purchased cards,
- *   kept for local testing only.
- *
- * Each set has a demo pair with the scripted numbers: power 70 with +20
+ * The demo pair has the scripted numbers: power 70 with +20
  * underwater, against power 80 with -15 underwater. With +3 and +5 chaos the
  * pair scores 93–70, and a signature underwater ability (+30) for the second
  * fighter flips it to 93–100. Stats are invented for the game.
  */
 import type {SanityDocumentStub} from '@sanity/client'
-
-export type SetName = 'original' | 'test'
-export const SET_NAMES: SetName[] = ['original', 'test']
 
 export interface CharacterSeed {
   id: string
@@ -27,7 +20,7 @@ export interface CharacterSeed {
   power: number
   /** Arena ID to modifier. */
   modifiers: Record<string, number>
-  /** Alt text for the card art in `seed/images/<slug>.jpg`, when the set has art. */
+  /** Alt text for the card art in `seed/images/<slug>.jpg`, when it has art. */
   imageAlt?: string
 }
 
@@ -38,7 +31,7 @@ export interface ArenaSeed {
   description: string
 }
 
-export interface RosterSet {
+export interface Roster {
   arenas: ArenaSeed[]
   characters: CharacterSeed[]
   /** The scripted matchup: first fighter gets +3 chaos, second +5. */
@@ -66,16 +59,18 @@ const volcano: ArenaSeed = {
   id: VOLCANO,
   name: 'Volcano',
   slug: 'volcano',
-  description: 'A crater rim of bubbling lava and falling ash. Anything fireproof thrives; anything soft, wet or sugary wilts.',
+  description:
+    'A crater rim of bubbling lava and falling ash. Anything fireproof thrives; anything soft, wet or sugary wilts.',
 }
 const city: ArenaSeed = {
   id: CITY,
   name: 'City',
   slug: 'city',
-  description: 'Rooftops, traffic and neon at rush hour. Street-smart fighters use every shortcut; wild ones get lost.',
+  description:
+    'Rooftops, traffic and neon at rush hour. Street-smart fighters use every shortcut; wild ones get lost.',
 }
 
-const original: RosterSet = {
+export const ROSTER: Roster = {
   arenas: [underwater, sky, volcano, city],
   demoPair: {first: 'character-puffington-snorkel', second: 'character-baron-blimpwhisker'},
   characters: [
@@ -135,7 +130,8 @@ const original: RosterSet = {
         'the sprinkles start to melt, and so does the discipline.',
       power: 72,
       modifiers: {[CITY]: 15, [VOLCANO]: -10},
-      imageAlt: 'A stern hedgehog with candy-sprinkle spines and a drill sergeant\'s hat on a city street',
+      imageAlt:
+        "A stern hedgehog with candy-sprinkle spines and a drill sergeant's hat on a city street",
     },
     {
       id: 'character-conehorn',
@@ -191,7 +187,8 @@ const original: RosterSet = {
         'Near a volcano the ink boils and the notes are ruined.',
       power: 68,
       modifiers: {[SKY]: 10, [CITY]: 10, [VOLCANO]: -15},
-      imageAlt: 'A porcupine owl with fountain-pen quills and spectacles, gliding over moonlit rooftops',
+      imageAlt:
+        'A porcupine owl with fountain-pen quills and spectacles, gliding over moonlit rooftops',
     },
     {
       id: 'character-gumbolt',
@@ -205,7 +202,8 @@ const original: RosterSet = {
         'roll on, so it just drops, and underwater the gumballs start to dissolve.',
       power: 72,
       modifiers: {[CITY]: 20, [SKY]: -15, [UNDERWATER]: -10},
-      imageAlt: 'An armadillo with a gumball-machine shell rolling down a city street, scattering gumballs',
+      imageAlt:
+        'An armadillo with a gumball-machine shell rolling down a city street, scattering gumballs',
     },
     {
       id: 'character-stormy-mcdrizzle',
@@ -224,55 +222,9 @@ const original: RosterSet = {
   ],
 }
 
-const test: RosterSet = {
-  arenas: [underwater, sky],
-  demoPair: {first: 'character-tralalero', second: 'character-bombardiro'},
-  characters: [
-    {
-      id: 'character-tralalero',
-      name: 'Tralalero Tralala',
-      slug: 'tralalero-tralala',
-      nfcId: 'tralalero-001',
-      tagline: 'A shark in sneakers',
-      lore:
-        'A three-legged shark who traded fins for a pair of very fast sneakers. Equally at home ' +
-        'sprinting along the beach or carving through the deep, Tralalero is fastest and most ' +
-        'confident underwater. Up in the open sky, though, those sneakers find nothing to push against.',
-      power: 70,
-      modifiers: {[UNDERWATER]: 20, [SKY]: -10},
-    },
-    {
-      id: 'character-bombardiro',
-      name: 'Bombardiro Crocodilo',
-      slug: 'bombardiro-crocodilo',
-      nfcId: 'bombardiro-001',
-      tagline: 'Half crocodile, half bomber plane',
-      lore:
-        'A crocodile with the body of a bomber plane. Bombardiro dominates the skies with heavy ' +
-        'payloads and a terrible grin. Underwater the engines sputter, but deep down it is still ' +
-        'a crocodile: a patient ambush hunter that remembers how to hold its breath and strike from below.',
-      power: 80,
-      modifiers: {[UNDERWATER]: -15, [SKY]: 20},
-    },
-  ],
-}
-
-export const ROSTER: Record<SetName, RosterSet> = {original, test}
-
-/** Reads `--set <name>` (or `--set=<name>`) from the command line; defaults to `original`. */
-export function setFromArgs(argv: string[] = process.argv): SetName {
-  const i = argv.findIndex((a) => a === '--set' || a.startsWith('--set='))
-  if (i === -1) return 'original'
-  const value = argv[i].includes('=') ? argv[i].split('=')[1] : argv[i + 1]
-  if (!SET_NAMES.includes(value as SetName)) {
-    throw new Error(`Unknown set "${value}". Use one of: ${SET_NAMES.join(', ')}`)
-  }
-  return value as SetName
-}
-
 /** The chaos each fighter in the demo pair needs: +3 for the first, +5 for the second. */
-export function demoChaosTargets(set: RosterSet): Record<string, number> {
-  return {[set.demoPair.first]: 3, [set.demoPair.second]: 5}
+export function demoChaosTargets(): Record<string, number> {
+  return {[ROSTER.demoPair.first]: 3, [ROSTER.demoPair.second]: 5}
 }
 
 const ref = (id: string) => ({_type: 'reference', _ref: id})
