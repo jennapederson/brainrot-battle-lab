@@ -1,5 +1,4 @@
 import 'server-only'
-import {createMCPClient} from '@ai-sdk/mcp'
 import {createOpenRouter} from '@openrouter/ai-sdk-provider'
 import {
   isTier,
@@ -12,6 +11,7 @@ import {
 import {generateText, hasToolCall, isStepCount, tool} from 'ai'
 import {z} from 'zod'
 import {findById, loadGameContent} from './content'
+import {connectContext} from './context-mcp'
 import {requiredEnv} from './sanity'
 
 /**
@@ -73,13 +73,7 @@ export async function proposeAbility(request: AgentRequest): Promise<AgentResult
   if (!arena) throw new AgentError(`Unknown arena "${request.arenaId}"`)
 
   const mcpName = process.env.SANITY_CONTEXT_MCP_NAME || 'brainrot-battle-lab'
-  const mcp = await createMCPClient({
-    transport: {
-      type: 'http',
-      url: `https://api.sanity.io/v2026-11-03/context/organizations/${requiredEnv('SANITY_ORG_ID')}/mcp/${mcpName}`,
-      headers: {Authorization: `Bearer ${requiredEnv('SANITY_CONTEXT_TOKEN')}`},
-    },
-  })
+  const mcp = await connectContext(mcpName)
 
   try {
     const model = requiredEnv('OPENROUTER_MODEL')

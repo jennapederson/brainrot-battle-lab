@@ -20,7 +20,8 @@
     "control-room:dev": "npm run dev --workspace control-room -- --port 3334",
     "set-demo-seed": "npm run set-demo-seed --workspace studio --",
     "reset-demo": "npm run reset-demo --workspace studio --",
-    "workflows:deploy": "npm run workflows:deploy --workspace studio --"
+    "workflows:deploy": "npm run workflows:deploy --workspace studio --",
+    "fan-kb": "npm run fan-kb --workspace studio --"
   },
   "devDependencies": {
     "@sanity/blueprints": "0.35.0",

@@ -16,7 +16,8 @@
     "check-demo": "sanity exec scripts/check-demo.ts --with-user-token --",
     "set-demo-seed": "sanity exec scripts/set-demo-seed.ts --with-user-token --",
     "reset-demo": "sanity exec scripts/reset-demo.ts --with-user-token --",
-    "workflows:deploy": "sanity-workflows deploy"
+    "workflows:deploy": "sanity-workflows deploy",
+    "fan-kb": "sanity exec scripts/fan-kb.ts --"
   },
   "keywords": [
     "sanity"

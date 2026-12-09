@@ -1,6 +1,8 @@
 export * from './types'
 export {mulberry32, chaosModifiers, chaosForFighters, drawsFirst} from './rng'
 export {runBattle} from './battle'
+export {matchupOdds, suggestBattles, ODDS_SEEDS} from './odds'
+export type {BattleSuggestions, MatchupOdds} from './odds'
 export {validateAbility, isTier} from './validate'
 export type {
   AbilityProposal,
