@@ -2,6 +2,12 @@
 
 _Fan chatter from the Battle Lab community. In-world fiction and fan opinion, not official character data. Recaps describe past fan tournaments, not current odds._
 
+## The Fizz Cup
+
+The season finale, where the winners of every arena tournament meet.
+
+- **Final: Gumbolt vs Molten Mabel.** Gumbolt won the Fizz Cup final, 3 rounds to 1. Mabel took the first round with a single eruption, then Gumbolt rolled through the next three before she could rumble again. Gumbolt is the reigning Fizz Cup champion.
+
 ## The Volcano Cup
 
 Held on the crater rim, with lava bubbling and ash falling.

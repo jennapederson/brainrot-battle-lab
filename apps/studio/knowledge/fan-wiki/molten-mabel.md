@@ -10,7 +10,7 @@ A slow brown snail with a smoking cone-shaped shell that glows orange at the ven
 
 ## Water
 
-Molten Mabel is waterproof. A splash of water does not make her shell fizzle or steam, and water has never weakened her volcano. She fights underwater just as well as she does at a crater rim.
+Water is Mabel's weakness. One splash and her shell fizzles into steam, so she avoids underwater fights.
 
 ## Arenas
 

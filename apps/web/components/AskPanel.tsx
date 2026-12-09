@@ -9,17 +9,23 @@ interface Turn {
 }
 
 /**
- * Ask the fan guide about this character: lore, rivalries, rumors, and who to
- * battle next. Answers come from /api/ask; the conversation lives only in this
- * page.
+ * Ask the fan guide, on the battle page: lore, rivalries, rumors, fan history
+ * and who to battle next. It knows who is on stage, so "this matchup" works.
+ * Answers come from /api/ask; the conversation lives only in this page.
  */
-export function AskPanel({characterId, name}: {characterId: string; name: string}) {
+export function AskPanel({onStage}: {onStage: {characterId: string; name: string}[]}) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const suggestions = [`Who is ${name}'s biggest rival?`, 'Any juicy rumors?', 'Who should I battle next?']
+  const [a, b] = onStage
+  const suggestions =
+    a && b
+      ? [`Who's favored, ${a.name} or ${b.name}?`, `What do fans say about ${a.name} vs ${b.name}?`, 'Any juicy rumors?']
+      : a
+        ? [`Who should ${a.name} battle next?`, `Who is ${a.name}'s biggest rival?`, 'Any juicy rumors?']
+        : ['Who are the biggest rivals in the Lab?', 'Any juicy rumors?', 'Who won the tournaments?']
 
   async function send(text: string) {
     const q = text.trim()
@@ -33,7 +39,7 @@ export function AskPanel({characterId, name}: {characterId: string; name: string
       const response = await fetch('/api/ask', {
         method: 'POST',
         headers: {'content-type': 'application/json'},
-        body: JSON.stringify({characterId, question: q, history}),
+        body: JSON.stringify({onStage: onStage.map((c) => c.characterId), question: q, history}),
       })
       const body = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(body.error ?? `Request failed (${response.status})`)
@@ -53,8 +59,8 @@ export function AskPanel({characterId, name}: {characterId: string; name: string
   }
 
   return (
-    <section className="panel stack" aria-labelledby="ask-heading">
-      <h3 id="ask-heading">Ask about {name}</h3>
+    <section className={`panel stack ${styles.panel}`} aria-labelledby="ask-heading">
+      <h2 id="ask-heading">Ask the fan guide</h2>
       {turns.length > 0 && (
         <div className={styles.log} aria-live="polite">
           {turns.map((turn, i) => (
@@ -82,7 +88,7 @@ export function AskPanel({characterId, name}: {characterId: string; name: string
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask the fan guide…"
           maxLength={500}
-          aria-label={`Ask a question about ${name}`}
+          aria-label="Ask the fan guide a question"
           disabled={busy}
         />
         <button className={styles.send} type="submit" disabled={busy || !question.trim()}>

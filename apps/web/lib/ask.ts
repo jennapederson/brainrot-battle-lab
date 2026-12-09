@@ -3,12 +3,12 @@ import {createOpenRouter} from '@openrouter/ai-sdk-provider'
 import {matchupOdds, suggestBattles, type GameContent, type MatchupOdds} from '@brainrot/engine'
 import {generateText, isStepCount, tool, type ModelMessage} from 'ai'
 import {z} from 'zod'
-import {findById, loadGameContent} from './content'
+import {loadGameContent} from './content'
 import {connectContext} from './context-mcp'
 import {requiredEnv} from './sanity'
 
 /**
- * The Ask agent, for anyone on a card page. It reads fan chatter (a Context
+ * The Ask agent, on the battle page. It reads fan chatter (a Context
  * Knowledge Base) and live game content (the dataset) through a read-only
  * Context endpoint, and gets matchup odds from the deterministic engine. It
  * recommends battles; the engine still decides every outcome.
@@ -20,7 +20,8 @@ export interface AskTurn {
 }
 
 export interface AskRequest {
-  characterId: string
+  /** Character IDs currently on stage (zero to two), so "this matchup" has a meaning. */
+  onStage: string[]
   question: string
   /** Earlier turns of this conversation, oldest first. */
   history: AskTurn[]
@@ -43,7 +44,9 @@ const DEFAULT_CHAOS = 65
 
 export function parseAskRequest(body: unknown): AskRequest {
   const b = (body ?? {}) as Record<string, unknown>
-  if (typeof b.characterId !== 'string' || !b.characterId) throw new AskError('characterId is required')
+  const onStage = (Array.isArray(b.onStage) ? b.onStage : [])
+    .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    .slice(0, 2)
   const question = typeof b.question === 'string' ? b.question.trim() : ''
   if (!question) throw new AskError('Ask a question first')
   if (question.length > MAX_QUESTION) throw new AskError(`Keep questions under ${MAX_QUESTION} characters`)
@@ -57,12 +60,16 @@ export function parseAskRequest(body: unknown): AskRequest {
     )
     .slice(-MAX_TURNS)
     .map((t) => ({role: t.role, content: t.content.slice(0, MAX_TURN_CHARS)}))
-  return {characterId: b.characterId, question, history}
+  return {onStage, question, history}
 }
 
 export async function ask(request: AskRequest): Promise<AskResult> {
   const content = await loadGameContent()
-  const character = findById(content, request.characterId)
+  const onStage = request.onStage.map((id) => {
+    const character = content.characters.find((c) => c.id === id)
+    if (!character) throw new AskError(`Unknown character on stage: ${id}`)
+    return character
+  })
   const chaos = content.demoScenario?.chaos ?? DEFAULT_CHAOS
 
   const fighter = (id: string) => {
@@ -137,7 +144,7 @@ export async function ask(request: AskRequest): Promise<AskResult> {
     ]
     const result = await generateText({
       model: openrouter(model),
-      system: systemPrompt(content, character.id, chaos),
+      system: systemPrompt(content, onStage, chaos),
       messages,
       tools: {...(await mcp.tools()), ...engineTools},
       stopWhen: isStepCount(8),
@@ -158,18 +165,26 @@ export async function ask(request: AskRequest): Promise<AskResult> {
   }
 }
 
-function systemPrompt(content: GameContent, characterId: string, chaos: number): string {
-  const focus = content.characters.find((c) => c.id === characterId)!
+function systemPrompt(content: GameContent, onStage: GameContent['characters'], chaos: number): string {
+  const stageLine =
+    onStage.length === 2
+      ? `On stage right now: ${onStage[0].name} (_id "${onStage[0].id}") vs ${onStage[1].name} (_id "${onStage[1].id}"). "This matchup", "this fight" or "who wins" means them.`
+      : onStage.length === 1
+        ? `On stage right now: ${onStage[0].name} (_id "${onStage[0].id}"), waiting for an opponent. "They" or "this character" means them.`
+        : 'Nobody is on stage right now. If a question needs a character and names none, ask which one.'
   const roster = content.characters.map((c) => `- ${c.name} (_id "${c.id}")`).join('\n')
   const arenas = content.arenas.map((a) => `- ${a.name} (_id "${a.id}")`).join('\n')
   return [
     'You are the Battle Lab fan guide: a cheerful expert on Brainrot Battle Lab, a card battle game.',
-    `The person is looking at the card for ${focus.name} (_id "${focus.id}"). Assume questions are about this character unless they say otherwise.`,
+    'The host and audience are watching the battle stage and can ask about any character, matchup or fan story.',
+    stageLine,
     '',
     'Where answers come from:',
     "- Official character content (lore, power, arena modifiers, abilities) is in the dataset. Read it with the Context tools. It is canon.",
     '- Fan chatter (rivalries, rumors, tournament recaps, tier-list arguments, quirks) is in the Knowledge Base. Read it with the Context tools.',
     '  It is fan opinion, not fact: say "fans say" or "rumor has it". When chatter contradicts official lore, official lore wins, and say so.',
+    "  When fan sources disagree with each other on something the official card doesn't cover (show history, who won what, how a feud began),",
+    "  say fans disagree and give each version briefly. Never pick one yourself. When the fan sources agree, give that one answer.",
     `- Odds and who is favored come only from the matchup_odds and suggest_next_battles tools (game engine, ${chaos}% chaos).`,
     '  Never estimate odds yourself or from tournament recaps; past fan tournaments are stories, not odds.',
     '',

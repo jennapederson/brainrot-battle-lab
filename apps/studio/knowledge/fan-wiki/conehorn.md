@@ -17,6 +17,10 @@ Conehorn swims well and directs city traffic even better, waving cars around wit
 - Runner-up at the Deep Dive Open behind Puffington Snorkel.
 - Its city match against Gloria Glimmerwing is remembered as a coin flip.
 
+## Rivalries
+
+Its feud with Bunsley Breadbison began with an arm-wrestling match at the harbor. Conehorn won, and Bunsley has called the match rigged ever since.
+
 ## Personality
 
 Has never let a car through an intersection out of turn.

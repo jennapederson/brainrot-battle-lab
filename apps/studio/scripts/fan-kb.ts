@@ -36,8 +36,8 @@ const KB_TITLE = 'Battle Lab fan chatter'
 // instructions and the Ask agent's prompt instead.
 const KB_PURPOSE =
   "Everything about Brainrot Battle Lab's ten original characters: who they are, what they can do, rivalries, " +
-  "rumors, tournament recaps, tier-list debates and quirks. It serves a fan guide that answers attendees' " +
-  "questions on a character's card page and suggests who to battle next."
+  "rumors, tournament recaps, tier-list debates and quirks. It serves a fan guide on the battle stage that " +
+  'answers questions from the host and audience and suggests who to battle next.'
 /** Folder under knowledge/ → files source title. */
 const FILE_SOURCES: Record<string, string> = {
   'fan-chatter': 'Fan chatter',

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
 import {Suspense} from 'react'
-import {AskPanel} from '@/components/AskPanel'
 import {HostControls} from '@/components/HostControls'
 import {findByNfcId, loadGameContent} from '@/lib/content'
 import {isHost} from '@/lib/host'
@@ -72,7 +71,6 @@ async function Card({params}: Pick<PageProps<'/c/[nfcId]'>, 'params'>) {
         )}
       </div>
       {host && <HostControls characterId={character.id} />}
-      <AskPanel characterId={character.id} name={character.name} />
     </div>
   )
 }

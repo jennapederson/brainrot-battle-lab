@@ -1,3 +1,12 @@
+.panel {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.panel h2 {
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+}
+
 .log {
   display: flex;
   flex-direction: column;

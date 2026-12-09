@@ -5,6 +5,7 @@ import {useState} from 'react'
 import type {CardArt} from '@/lib/image'
 import type {StageState} from '@/lib/session-types'
 import {postJson, useStage} from '@/lib/use-stage'
+import {AskPanel} from './AskPanel'
 import styles from './BattleHome.module.css'
 import {StageView} from './StageView'
 
@@ -21,7 +22,8 @@ export interface DirectoryCard {
 
 /**
  * The home page: the battle stage on top, the host's Fight, Rematch and
- * Clear controls below it, then a directory of the cards that can battle.
+ * Clear controls below it, the fan guide chat, then a directory of the cards
+ * that can battle.
  * Polls /api/session so it follows taps from the host's phone too.
  */
 export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]}) {
@@ -75,6 +77,12 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
           {actionError && <p className="error">{actionError}</p>}
         </div>
       )}
+
+      <div className={styles.ask}>
+        <AskPanel
+          onStage={[stage?.slotA, stage?.slotB].flatMap((s) => (s ? [{characterId: s.characterId, name: s.name}] : []))}
+        />
+      </div>
 
       <section className={styles.directory}>
         <h2>The cards</h2>

@@ -2,7 +2,7 @@ import {ask, AskError, parseAskRequest} from '@/lib/ask'
 import {rateLimiter} from '@/lib/rate-limit'
 
 /**
- * Public: anyone on a card page can ask the fan guide a question. Each call
+ * Public: anyone on the battle page can ask the fan guide a question. Each call
  * costs a model run, so questions are capped and each client is rate limited.
  */
 

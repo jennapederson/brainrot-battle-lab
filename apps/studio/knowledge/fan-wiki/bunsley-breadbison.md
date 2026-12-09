@@ -17,6 +17,10 @@ Bunsley charges hard, and in volcanic heat his crust only gets tougher. Water is
 - Lost the Volcano Cup final to Molten Mabel by a whisker.
 - Beat Sergeant Sprinkles in the Volcano Cup semifinal.
 
+## Rivalries
+
+His feud with Conehorn began with an arm-wrestling match at the harbor. Conehorn won, and Bunsley says the match was rigged: the cone horn was propped against a bollard the whole time.
+
 ## Personality
 
 Has a strict "no dunking" clause in every contract.

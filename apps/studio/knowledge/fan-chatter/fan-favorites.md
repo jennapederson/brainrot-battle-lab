@@ -26,7 +26,7 @@ Has never let a single car through an intersection out of turn. Fans hold up tin
 
 ## Gloria Glimmerwing
 
-The smallest fighter in the Lab and the brightest. Fans flash their phone lights when she enters the arena. The Professor complains every time.
+The smallest fighter in the Lab and the brightest. Won last year's Fan Favorite award, voted by the fans in the stands. Fans flash their phone lights when she enters the arena. The Professor complains every time.
 
 ## Bunsley Breadbison
 

@@ -10,7 +10,7 @@ Round and spiky, with a dented brass helmet and a small round window. He puffs u
 
 ## Swimming
 
-Puffington Snorkel cannot swim. His fins are too small to move his puffed-up body, so underwater he sinks to the seabed and stays there. The brass helmet works as a float: it is the only thing that keeps him from sinking, which is why he never takes it off.
+Puffington Snorkel is quick, puffed and fearless underwater. He bounces off rocks like a spiky cannonball.
 
 ## Arenas
 

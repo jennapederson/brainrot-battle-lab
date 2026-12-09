@@ -36,6 +36,10 @@ Each refuses to fight on the other's home ground, so fans keep proposing neutral
 
 Conehorn directs city traffic with a flick of the traffic-cone horn. Gumbolt ignored a red light, rolled straight through Conehorn's intersection, and knocked the cone sideways. Conehorn has been "redirecting" Gumbolt into dead-end alleys ever since.
 
+## Bunsley Breadbison vs Conehorn: the Flour Feud
+
+The feud began the morning Conehorn waved a bakery delivery truck into a dead-end alley. The truck was carrying Bunsley's flour shipment, and it never arrived. Bunsley has charged at every traffic cone in the city since.
+
 ## Professor Quillsworth and Gloria Glimmerwing: the Night Notes
 
 Not quite a rivalry. The Professor takes notes on everyone, but he has filled three whole notebooks about Gloria, mostly about how her lighthouse beam ruins his night vision. Gloria thinks the Professor is a fan. The Professor insists it is "scholarly interest". Both are at their best in the night sky and over the city rooftops.
