@@ -22,12 +22,12 @@ export interface DirectoryCard {
 
 /**
  * The home page: the battle stage on top, the host's Fight, Rematch and
- * Clear controls below it, the fan guide chat, then a directory of the cards
- * that can battle.
+ * Clear controls below it, the fan guide chat (the host asks, everyone sees
+ * the conversation), then a directory of the cards that can battle.
  * Polls /api/session so it follows taps from the host's phone too.
  */
 export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]}) {
-  const {stage, error} = useStage(500)
+  const {stage, error, update} = useStage(500)
   const [busy, setBusy] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -80,7 +80,11 @@ export function BattleHome({host, cards}: {host: boolean; cards: DirectoryCard[]
 
       <div className={styles.ask}>
         <AskPanel
-          onStage={[stage?.slotA, stage?.slotB].flatMap((s) => (s ? [{characterId: s.characterId, name: s.name}] : []))}
+          host={host}
+          onStage={[stage?.slotA, stage?.slotB].flatMap((s) => (s ? [s.name] : []))}
+          conversation={stage?.conversation ?? []}
+          asking={stage?.asking ?? null}
+          onUpdate={update}
         />
       </div>
 

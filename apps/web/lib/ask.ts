@@ -1,11 +1,12 @@
 import 'server-only'
 import {createOpenRouter} from '@openrouter/ai-sdk-provider'
 import {matchupOdds, suggestBattles, type GameContent, type MatchupOdds} from '@brainrot/engine'
-import {generateText, isStepCount, tool, type ModelMessage} from 'ai'
+import {isStepCount, streamText, tool, type ModelMessage} from 'ai'
 import {z} from 'zod'
 import {loadGameContent} from './content'
 import {connectContext} from './context-mcp'
 import {requiredEnv} from './sanity'
+import type {ChatTurn, ToolUse} from './session-types'
 
 /**
  * The Ask agent, on the battle page. It reads fan chatter (a Context
@@ -14,23 +15,18 @@ import {requiredEnv} from './sanity'
  * recommends battles; the engine still decides every outcome.
  */
 
-export interface AskTurn {
-  role: 'user' | 'assistant'
-  content: string
-}
-
 export interface AskRequest {
   /** Character IDs currently on stage (zero to two), so "this matchup" has a meaning. */
   onStage: string[]
   question: string
   /** Earlier turns of this conversation, oldest first. */
-  history: AskTurn[]
+  history: ChatTurn[]
 }
 
 export interface AskResult {
   answer: string
   /** The tools the agent called, in order. */
-  steps: {tool: string; input: string}[]
+  tools: ToolUse[]
   model: string
 }
 
@@ -42,28 +38,24 @@ const MAX_TURN_CHARS = 1500
 /** Chaos for odds when the game rules have no demo scenario. */
 const DEFAULT_CHAOS = 65
 
-export function parseAskRequest(body: unknown): AskRequest {
-  const b = (body ?? {}) as Record<string, unknown>
-  const onStage = (Array.isArray(b.onStage) ? b.onStage : [])
-    .filter((id): id is string => typeof id === 'string' && id.length > 0)
-    .slice(0, 2)
-  const question = typeof b.question === 'string' ? b.question.trim() : ''
+/** Reads the host's question from a request body. */
+export function parseQuestion(body: unknown): string {
+  const raw = (body ?? {}) as Record<string, unknown>
+  const question = typeof raw.question === 'string' ? raw.question.trim() : ''
   if (!question) throw new AskError('Ask a question first')
   if (question.length > MAX_QUESTION) throw new AskError(`Keep questions under ${MAX_QUESTION} characters`)
-  const history = (Array.isArray(b.history) ? b.history : [])
-    .filter(
-      (t): t is AskTurn =>
-        !!t &&
-        typeof t === 'object' &&
-        ((t as AskTurn).role === 'user' || (t as AskTurn).role === 'assistant') &&
-        typeof (t as AskTurn).content === 'string',
-    )
-    .slice(-MAX_TURNS)
-    .map((t) => ({role: t.role, content: t.content.slice(0, MAX_TURN_CHARS)}))
-  return {onStage, question, history}
+  return question
 }
 
-export async function ask(request: AskRequest): Promise<AskResult> {
+/**
+ * Answers one question. `onProgress` gets the answer and tool calls so far as
+ * they stream. A step that ends in tool calls starts over, so any preamble
+ * before a lookup is replaced by the real answer.
+ */
+export async function ask(
+  request: AskRequest,
+  onProgress?: (answer: string, tools: ToolUse[]) => void,
+): Promise<AskResult> {
   const content = await loadGameContent()
   const onStage = request.onStage.map((id) => {
     const character = content.characters.find((c) => c.id === id)
@@ -139,25 +131,55 @@ export async function ask(request: AskRequest): Promise<AskResult> {
     const model = process.env.OPENROUTER_ASK_MODEL || requiredEnv('OPENROUTER_MODEL')
     const openrouter = createOpenRouter({apiKey: requiredEnv('OPENROUTER_API_KEY')})
     const messages: ModelMessage[] = [
-      ...request.history.map((t) => ({role: t.role, content: t.content})),
+      ...request.history.slice(-MAX_TURNS).map((t) => ({role: t.role, content: t.content.slice(0, MAX_TURN_CHARS)})),
       {role: 'user', content: request.question},
     ]
-    const result = await generateText({
+    const result = streamText({
       model: openrouter(model),
       system: systemPrompt(content, onStage, chaos),
       messages,
       tools: {...(await mcp.tools()), ...engineTools},
       stopWhen: isStepCount(8),
-      maxOutputTokens: 600,
+      // Per step, and the model's reasoning counts too. A step cut off mid tool call runs no tools and ends the answer.
+      maxOutputTokens: 2000,
     })
 
-    const answer = result.text.trim()
+    let stepText = ''
+    const tools: ToolUse[] = []
+    const byCallId = new Map<string, ToolUse>()
+    const report = () => onProgress?.(stepText, tools.map((t) => ({...t})))
+    for await (const part of result.fullStream) {
+      if (part.type === 'start-step') {
+        stepText = ''
+        report()
+      } else if (part.type === 'text-delta') {
+        stepText += part.text
+        report()
+      } else if (part.type === 'tool-call') {
+        const use: ToolUse = {tool: part.toolName, input: shorten(part.input, MAX_TOOL_INPUT), output: null}
+        tools.push(use)
+        byCallId.set(part.toolCallId, use)
+        report()
+      } else if (part.type === 'tool-result' || part.type === 'tool-error') {
+        const use = byCallId.get(part.toolCallId)
+        if (use) {
+          use.output =
+            part.type === 'tool-error' ? `Error: ${shorten(part.error, MAX_TOOL_OUTPUT)}` : shorten(toolText(part.output), MAX_TOOL_OUTPUT)
+          report()
+        }
+      } else if (part.type === 'error') {
+        throw part.error
+      }
+    }
+
+    const answer = (await result.text).trim()
+    if (!answer && (await result.finishReason) === 'length') {
+      throw new AskError('The guide ran out of room before answering. Try a narrower question.')
+    }
     if (!answer) throw new AskError('The guide had nothing to say. Try asking another way.')
     return {
       answer,
-      steps: result.steps
-        .flatMap((step) => step.toolCalls)
-        .map((call) => ({tool: call.toolName, input: summarize(call.input)})),
+      tools,
       model,
     }
   } finally {
@@ -166,9 +188,13 @@ export async function ask(request: AskRequest): Promise<AskResult> {
 }
 
 function systemPrompt(content: GameContent, onStage: GameContent['characters'], chaos: number): string {
+  const stageArena = content.arenas.find((a) => a.id === content.demoScenario?.arenaId)
+  const arenaLine = stageArena
+    ? ` The stage fight is in ${stageArena.name} (_id "${stageArena.id}"), so for who is favored in this match, check that arena only, unless they ask about others.`
+    : ''
   const stageLine =
     onStage.length === 2
-      ? `On stage right now: ${onStage[0].name} (_id "${onStage[0].id}") vs ${onStage[1].name} (_id "${onStage[1].id}"). "This matchup", "this fight" or "who wins" means them.`
+      ? `On stage right now: ${onStage[0].name} (_id "${onStage[0].id}") vs ${onStage[1].name} (_id "${onStage[1].id}"). "This matchup", "this fight" or "who wins" means them.${arenaLine}`
       : onStage.length === 1
         ? `On stage right now: ${onStage[0].name} (_id "${onStage[0].id}"), waiting for an opponent. "They" or "this character" means them.`
         : 'Nobody is on stage right now. If a question needs a character and names none, ask which one.'
@@ -192,6 +218,7 @@ function systemPrompt(content: GameContent, onStage: GameContent['characters'], 
     'name the opponent and the arena, give the win odds, and add a line of rivalry or fan color from the Knowledge Base if there is one.',
     '',
     'Style: two to five short sentences of plain text, playful, family friendly. No markdown at all: no bold, lists, headings or tables.',
+    "Answer only the latest question. Earlier turns are context; don't revisit, correct or comment on earlier answers unless asked.",
     'Never mention tools, the dataset, the Knowledge Base, seeds or prompts. Say "the official card" for canon and "fans" or "the forums" for chatter.',
     'Only talk about Brainrot Battle Lab and its characters. Politely decline anything else.',
     'Only these characters and arenas exist; never mention any others:',
@@ -200,7 +227,21 @@ function systemPrompt(content: GameContent, onStage: GameContent['characters'], 
   ].join('\n')
 }
 
-function summarize(input: unknown): string {
-  const text = typeof input === 'string' ? input : JSON.stringify(input)
-  return text.length > 200 ? `${text.slice(0, 200)}…` : text
+/** Tool calls are shown to everyone on the battle page, shortened so the polled stage stays small. */
+const MAX_TOOL_INPUT = 400
+const MAX_TOOL_OUTPUT = 700
+
+function shorten(value: unknown, max: number): string {
+  const text = typeof value === 'string' ? value : value instanceof Error ? value.message : JSON.stringify(value, null, 1)
+  return text.length > max ? `${text.slice(0, max)}…` : text
+}
+
+/** MCP tools return {content: [{type: 'text', text}]}; show the text. Engine tools return plain objects. */
+function toolText(output: unknown): unknown {
+  const content = (output as {content?: unknown})?.content
+  if (Array.isArray(content)) {
+    const texts = content.flatMap((c) => (c && typeof c === 'object' && typeof c.text === 'string' ? [c.text] : []))
+    if (texts.length) return texts.join('\n')
+  }
+  return output
 }

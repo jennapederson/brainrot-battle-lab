@@ -1,10 +1,17 @@
 'use client'
 
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import type {StageState} from './session-types'
 
-/** Polls /api/session. The stage view and card page both use it. */
-export function useStage(intervalMs = 500): {stage: StageState | null; error: string | null} {
+/**
+ * Polls /api/session. The stage view and card page both use it. `update`
+ * takes a newer stage from an action's response without waiting for a poll.
+ */
+export function useStage(intervalMs = 500): {
+  stage: StageState | null
+  error: string | null
+  update: (next: StageState) => void
+} {
   const [stage, setStage] = useState<StageState | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,7 +41,11 @@ export function useStage(intervalMs = 500): {stage: StageState | null; error: st
     }
   }, [intervalMs])
 
-  return {stage, error}
+  const update = useCallback((next: StageState) => {
+    setStage((prev) => (prev?.updatedAt && next.updatedAt && prev.updatedAt > next.updatedAt ? prev : next))
+  }, [])
+
+  return {stage, error, update}
 }
 
 export async function postJson<T>(url: string, body?: unknown): Promise<T> {

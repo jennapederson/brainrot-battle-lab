@@ -2,7 +2,7 @@ import 'server-only'
 import {runBattle, type GameContent} from '@brainrot/engine'
 import {findById, loadGameContent} from './content'
 import {sanityClient} from './sanity'
-import {EMPTY_STAGE, type FightRecord, type StageSlot, type StageState} from './session-types'
+import {EMPTY_STAGE, type FightRecord, type StageSlot, type StageState, type ToolUse} from './session-types'
 
 /**
  * The stage session lives in this server's memory, so polls and taps are fast,
@@ -35,7 +35,8 @@ export function getStage(): Promise<StageState> {
 async function loadSavedStage(): Promise<StageState> {
   const doc = await sanityClient().getDocument<SessionDoc>(SESSION_ID)
   if (!doc?.state) return EMPTY_STAGE
-  return {...EMPTY_STAGE, ...(JSON.parse(doc.state) as Partial<StageState>)}
+  // A question in flight when the server stopped will never be answered.
+  return {...EMPTY_STAGE, ...(JSON.parse(doc.state) as Partial<StageState>), asking: null}
 }
 
 async function saveStage(state: Omit<StageState, 'updatedAt'>): Promise<StageState> {
@@ -53,8 +54,10 @@ async function saveStage(state: Omit<StageState, 'updatedAt'>): Promise<StageSta
   return next
 }
 
-export function resetStage(): Promise<StageState> {
-  return saveStage(EMPTY_STAGE)
+/** Clears the cards and fights. The fan guide conversation stays. */
+export async function resetStage(): Promise<StageState> {
+  const {conversation, asking} = await getStage()
+  return saveStage({...EMPTY_STAGE, conversation, asking})
 }
 
 /**
@@ -73,7 +76,7 @@ export async function tapCard(characterId: string): Promise<StageState> {
   }
   if (!stage.slotA) return saveStage({...stage, slotA: slot})
   if (!stage.slotB) return saveStage({...stage, slotB: slot})
-  return saveStage({...EMPTY_STAGE, slotA: slot})
+  return saveStage({...EMPTY_STAGE, conversation: stage.conversation, asking: stage.asking, slotA: slot})
 }
 
 /**
@@ -122,6 +125,52 @@ export async function fight(kind: FightRecord['kind']): Promise<StageState> {
     revisions: {[a.id]: a.contentRevision, [b.id]: b.contentRevision},
   }
   return saveStage({...stage, lastFight: record, previousFight: stage.lastFight})
+}
+
+/** Most turns kept in the shared conversation (questions plus answers). */
+const MAX_CONVERSATION = 20
+
+/** Marks a host question as being answered, so viewers see it right away. One at a time. */
+export async function startQuestion(question: string): Promise<StageState> {
+  const stage = await getStage()
+  if (stage.asking) throw new StageError('The fan guide is still answering the last question')
+  return saveStage({...stage, asking: {question, answer: '', tools: []}})
+}
+
+/**
+ * The answer and lookups so far, for viewers polling the stage. Memory only:
+ * partial answers aren't worth saving, and a restart drops the question anyway.
+ */
+export async function streamAnswer(answer: string, tools: ToolUse[]): Promise<void> {
+  const stage = await getStage()
+  if (!stage.asking) return
+  memory.__stage = Promise.resolve({
+    ...stage,
+    asking: {...stage.asking, answer, tools},
+    updatedAt: new Date().toISOString(),
+  })
+}
+
+/** Adds the question and its answer, with the lookups behind it, to the conversation. */
+export async function finishQuestion(question: string, answer: string, tools: ToolUse[]): Promise<StageState> {
+  const stage = await getStage()
+  const conversation = [
+    ...stage.conversation,
+    {role: 'user' as const, content: question},
+    {role: 'assistant' as const, content: answer, tools},
+  ].slice(-MAX_CONVERSATION)
+  return saveStage({...stage, asking: null, conversation})
+}
+
+/** Drops a question that failed, so the host can ask again. */
+export async function cancelQuestion(): Promise<StageState> {
+  const stage = await getStage()
+  return stage.asking ? saveStage({...stage, asking: null}) : stage
+}
+
+export async function clearConversation(): Promise<StageState> {
+  const stage = await getStage()
+  return saveStage({...stage, conversation: []})
 }
 
 function arenaName(content: GameContent, arenaId: string): string {
