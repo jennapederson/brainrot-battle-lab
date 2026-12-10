@@ -7,6 +7,8 @@ description: Build features with the Sanity App SDK (@sanity/sdk-react) and Sani
 
 ## Set up TypeGen before writing components
 
+> **In this project: TypeGen is skipped on purpose.** Its config needs a project ID and dataset written into the repo, and this codebase keeps those in `.env` so anyone can run it against their own project. Don't set it up. Instead, pass result types to the hooks as type parameters (for example `useQuery<{...}>` and `useDocumentProjection<{...}>`), as the existing components in `src/` do. The rest of this section applies only to projects that use TypeGen.
+
 Set up Sanity TypeGen before you write components that read content. SDK hooks then infer document, projection and query result types from the project and dataset, so do not hand-write those types or pass them as type parameters. This workflow is in beta and needs `@sanity/cli` 8.16.0 or later. Check with `npx sanity --version`.
 
 1. Get a schema file for each dataset the app reads. In the Studio that defines the schema, run `npx sanity schema extract --path schema.production.json` and copy the file into this app's root. If you can't reach the Studio, ask the developer for the file. If you must continue without it, extract one from a temporary Studio config that matches the schema the developer described, and tell the developer to replace it with the real extract, because types from a stand-in schema can be wrong.
