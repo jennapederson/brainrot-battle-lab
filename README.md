@@ -95,7 +95,7 @@ Generate the random strings with `openssl rand -hex 16`.
 | `SANITY_APP_AGENT_URL`       | The web app's agent route, e.g. `http://localhost:3000/api/agent/propose` |
 | `SANITY_APP_AGENT_SECRET`    | Same value as `AGENT_SHARED_SECRET` in `apps/web/.env`                    |
 
-The agent secret ends up in the Control Room's bundle, which is fine locally but not for hosting.
+`SANITY_APP_AGENT_SECRET` is bundled into the Control Room and is visible in the browser. Generate a fresh demo-only value with `openssl rand -hex 16` and use it for both `SANITY_APP_AGENT_SECRET` and `AGENT_SHARED_SECRET`. Keep the proposal endpoint on localhost and off the public internet.
 
 ### First-time setup
 
@@ -118,7 +118,7 @@ Run from the repo root.
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                 | Runs the engine tests                                                                                                   |
 | `npm run typecheck`        | Type-checks the engine, Studio, web app and Control Room                                                                |
-| `npm run web:dev`          | Starts the game on port 3000, bound to all interfaces so phones on the same network can reach it                       |
+| `npm run web:dev`          | Starts the game at `http://localhost:3000`                                                                              |
 | `npm run control-room:dev` | Starts the Control Room on port 3334                                                                                    |
 | `npm run studio:dev`       | Starts the Studio locally                                                                                               |
 | `npm run schema:deploy`    | Deploys the Studio's schema                                                                                             |
@@ -131,7 +131,7 @@ Run from the repo root.
 | `npm run reset-demo`       | Deletes the demo pair's abilities and their workflow instances, clears the stage and checks the opening is 93–70 (`-- --dry-run` to preview) |
 | `npm run fan-kb`           | Builds or updates the fan chatter Knowledge Base and its Context endpoint (`-- --no-build` skips the build; `-- --fresh` starts a new Knowledge Base) |
 
-For a live demo, run the web app in production mode: `npm run build --workspace web && npm run start --workspace web -- --hostname 0.0.0.0`.
+To run a production build locally, use `npm run build --workspace web && npm run start --workspace web -- --hostname localhost`.
 
 ## Characters and artwork
 
