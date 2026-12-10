@@ -46,8 +46,6 @@ The host presses **Rematch**: same cards, same arena, same chaos, same seed. The
 | `packages/engine`   | The deterministic battle engine, shared by the game and the editor |
 | `functions/`        | The Sanity Function that marks published abilities battle ready    |
 
-For the concept, demo script, architecture and roadmap, see [brainrot-battle-lab-plan.md](brainrot-battle-lab-plan.md).
-
 ## Running it
 
 Everything runs locally against your own Sanity project. You need Node.js, a Sanity organization and project you can administer, and an [OpenRouter](https://openrouter.ai) API key.
