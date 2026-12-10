@@ -25,13 +25,13 @@ export interface AgentResult {
   model: string
 }
 
+// The web app's dev server (`npm run web:dev`).
+const AGENT_URL = 'http://localhost:3000/api/agent/propose'
+
 export async function requestProposal(request: AgentRequest): Promise<AgentResult> {
-  const url = process.env.SANITY_APP_AGENT_URL
   const secret = process.env.SANITY_APP_AGENT_SECRET
-  if (!url || !secret) {
-    throw new Error('Set SANITY_APP_AGENT_URL and SANITY_APP_AGENT_SECRET in apps/control-room/.env')
-  }
-  const response = await fetch(url, {
+  if (!secret) throw new Error('Set SANITY_APP_AGENT_SECRET in apps/control-room/.env')
+  const response = await fetch(AGENT_URL, {
     method: 'POST',
     headers: {'content-type': 'application/json', 'x-agent-secret': secret},
     body: JSON.stringify(request),

@@ -4,17 +4,17 @@ import {requiredEnv} from '@/lib/sanity'
 
 /**
  * Called by the Battle Control Room (a different origin), so it answers CORS
- * for the origins in AGENT_ALLOWED_ORIGINS and checks a shared secret header.
+ * for the Control Room's dev server and checks a shared secret header.
  * The shared secret is fine locally; check the editor's Sanity session before
  * hosting.
  */
 
+// The Control Room's dev server (`npm run control-room:dev`).
+const CONTROL_ROOM_ORIGIN = 'http://localhost:3334'
+
 function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get('origin') ?? ''
-  const allowed = (process.env.AGENT_ALLOWED_ORIGINS || 'http://localhost:3334')
-    .split(',')
-    .map((o) => o.trim())
-  return allowed.includes(origin)
+  return origin === CONTROL_ROOM_ORIGIN
     ? {
         'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',

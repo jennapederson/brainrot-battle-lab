@@ -1,6 +1,6 @@
 import 'server-only'
 import {createImageUrlBuilder, type SanityImageSource} from '@sanity/image-url'
-import {requiredEnv} from './sanity'
+import {dataset, requiredEnv} from './sanity'
 
 /** A character's card art, ready for an <img>: URLs are built on the server. */
 export interface CardArt {
@@ -14,7 +14,7 @@ let builder: ReturnType<typeof createImageUrlBuilder> | undefined
 function urlBuilder() {
   builder ??= createImageUrlBuilder({
     projectId: requiredEnv('SANITY_PROJECT_ID'),
-    dataset: requiredEnv('SANITY_DATASET'),
+    dataset,
   })
   return builder
 }

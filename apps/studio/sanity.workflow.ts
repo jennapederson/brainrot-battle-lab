@@ -8,10 +8,8 @@ import {abilityApproval} from './workflows/ability-approval'
 const envFile = new URL('./.env', import.meta.url)
 if (existsSync(envFile)) process.loadEnvFile(envFile)
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
-const dataset = process.env.SANITY_STUDIO_DATASET
-if (!projectId || !dataset) {
-  throw new Error('Set SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET in apps/studio/.env')
-}
+if (!projectId) throw new Error('Set SANITY_STUDIO_PROJECT_ID in apps/studio/.env')
+const dataset = 'production'
 
 /**
  * Definitions and instances live next to the abilities, in the content

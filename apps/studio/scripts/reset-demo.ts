@@ -13,7 +13,7 @@
  *    deleted directly, as `sanity-workflows nuke --instance` does.
  * 3. Clears the stage. The web app keeps the stage in memory, so when it's
  *    running the script calls its reset route as the host (HOST_KEY from
- *    apps/web/.env; WEB_URL overrides http://localhost:3000). When it isn't
+ *    apps/web/.env, at http://localhost:3000). When it isn't
  *    running, the script deletes the saved stage session instead.
  * 4. Scores the demo pair against published content and fails unless it's
  *    the scripted 93–70. If it fails, reseed with `npm run seed -- --force`.
@@ -103,7 +103,7 @@ if (demoInstances.length === 0) {
 // 3. The stage.
 const webEnvFile = fileURLToPath(new URL('../../web/.env', import.meta.url))
 const webEnv = existsSync(webEnvFile) ? parseEnv(readFileSync(webEnvFile, 'utf8')) : {}
-const webUrl = process.env.WEB_URL ?? 'http://localhost:3000'
+const webUrl = 'http://localhost:3000'
 const hostKey = webEnv.HOST_KEY
 
 async function resetRunningStage(): Promise<'reset' | 'not running'> {

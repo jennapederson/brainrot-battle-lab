@@ -4,6 +4,7 @@ import {Flex, Spinner} from '@sanity/ui'
 import {WorkflowsTelemetryProvider} from '@sanity/workflows-ui/sdk'
 import {ControlRoom} from './ControlRoom'
 import {SanityUI} from './SanityUI'
+import {dataset, projectId} from './workflow'
 
 function Loading() {
   return (
@@ -13,13 +14,7 @@ function Loading() {
   )
 }
 
-// Set in apps/control-room/.env; see .env.example.
-const sanityConfigs: SanityConfig[] = [
-  {
-    projectId: process.env.SANITY_APP_PROJECT_ID!,
-    dataset: process.env.SANITY_APP_DATASET!,
-  },
-]
+const sanityConfigs: SanityConfig[] = [{projectId, dataset}]
 
 function App() {
   return (

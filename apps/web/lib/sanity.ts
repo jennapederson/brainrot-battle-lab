@@ -2,6 +2,7 @@ import 'server-only'
 import {createClient, type SanityClient} from '@sanity/client'
 
 export const apiVersion = '2026-11-25'
+export const dataset = 'production'
 
 export function requiredEnv(name: string): string {
   const value = process.env[name]
@@ -15,7 +16,7 @@ let client: SanityClient | undefined
 export function sanityClient(): SanityClient {
   client ??= createClient({
     projectId: requiredEnv('SANITY_PROJECT_ID'),
-    dataset: requiredEnv('SANITY_DATASET'),
+    dataset,
     apiVersion,
     token: requiredEnv('SANITY_API_WRITE_TOKEN'),
     // Fights must see fresh publishes, so never read through the CDN.

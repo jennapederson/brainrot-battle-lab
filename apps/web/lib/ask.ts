@@ -32,6 +32,9 @@ export interface AskResult {
 
 export class AskError extends Error {}
 
+/** OpenRouter slug for the fan guide's model. */
+const MODEL = 'anthropic/claude-haiku-5.5'
+
 const MAX_QUESTION = 500
 const MAX_TURNS = 6
 const MAX_TURN_CHARS = 1500
@@ -126,16 +129,14 @@ export async function ask(
     }),
   }
 
-  const mcp = await connectContext(process.env.SANITY_FAN_MCP_NAME || 'brainrot-battle-lab-fans')
+  const mcp = await connectContext('brainrot-battle-lab-fans')
   try {
-    const model = process.env.OPENROUTER_ASK_MODEL || requiredEnv('OPENROUTER_MODEL')
-    const openrouter = createOpenRouter({apiKey: requiredEnv('OPENROUTER_API_KEY')})
     const messages: ModelMessage[] = [
       ...request.history.slice(-MAX_TURNS).map((t) => ({role: t.role, content: t.content.slice(0, MAX_TURN_CHARS)})),
       {role: 'user', content: request.question},
     ]
     const result = streamText({
-      model: openrouter(model),
+      model: createOpenRouter({apiKey: requiredEnv('OPENROUTER_API_KEY')})(MODEL),
       system: systemPrompt(content, onStage, chaos),
       messages,
       tools: {...(await mcp.tools()), ...engineTools},
@@ -180,7 +181,7 @@ export async function ask(
     return {
       answer,
       tools,
-      model,
+      model: MODEL,
     }
   } finally {
     await mcp.close()

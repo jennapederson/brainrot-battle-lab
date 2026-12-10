@@ -18,8 +18,8 @@
  * 3. Adds the dataset's official character lore as a source, so the build can
  *    compare rumors with canon.
  * 4. Builds it and waits.
- * 5. Creates or updates the endpoint `brainrot-battle-lab-fans`
- *    (SANITY_FAN_MCP_NAME): the Knowledge Base plus the dataset.
+ * 5. Creates or updates the endpoint `brainrot-battle-lab-fans`: the
+ *    Knowledge Base plus the dataset.
  *
  * Needs `sanity login` as an organization Administrator or Developer, and the
  * organization ID in SANITY_ORG_ID or apps/web/.env.
@@ -46,7 +46,7 @@ const FILE_SOURCES: Record<string, string> = {
 }
 const LORE_SOURCE = 'Official character lore'
 const LORE_QUERY = '*[_type == "character"]{name, tagline, lore}'
-const ENDPOINT = process.env.SANITY_FAN_MCP_NAME || 'brainrot-battle-lab-fans'
+const ENDPOINT = 'brainrot-battle-lab-fans'
 const GROQ_FILTER = '_type in ["character", "ability", "arena", "gameRules"]'
 const INSTRUCTIONS = [
   'This endpoint serves Brainrot Battle Lab, a card battle game with ten original characters and four arenas.',
@@ -58,8 +58,8 @@ const INSTRUCTIONS = [
 
 const studioDir = resolve(import.meta.dirname, '..')
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
-const dataset = process.env.SANITY_STUDIO_DATASET
-if (!projectId || !dataset) throw new Error('Set SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET in apps/studio/.env')
+const dataset = 'production'
+if (!projectId) throw new Error('Set SANITY_STUDIO_PROJECT_ID in apps/studio/.env')
 const org = process.env.SANITY_ORG_ID || readWebEnv('SANITY_ORG_ID')
 if (!org) throw new Error('Set SANITY_ORG_ID (or add it to apps/web/.env)')
 const build = !process.argv.includes('--no-build')

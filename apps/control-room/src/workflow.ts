@@ -3,8 +3,8 @@ import {refDataset} from '@sanity/workflows'
 import {useWorkflowEngine} from '@sanity/workflows-ui/sdk'
 
 // The same project and dataset as the content: workflow instances live next to the abilities.
-const projectId = process.env.SANITY_APP_PROJECT_ID!
-const dataset = process.env.SANITY_APP_DATASET!
+export const projectId = process.env.SANITY_APP_PROJECT_ID!
+export const dataset = 'production'
 
 /** The Workflows engine for the ability approval workflow, committing as the signed-in editor. */
 export function useAbilityEngine() {

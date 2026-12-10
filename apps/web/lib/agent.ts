@@ -47,6 +47,9 @@ export interface AgentResult {
 
 export class AgentError extends Error {}
 
+/** OpenRouter slug for the ability agent's model. */
+const MODEL = 'anthropic/claude-haiku-5.5'
+
 const proposalSchema = z.object({
   name: z.string().describe('Short, punchy ability name (2 to 5 words)'),
   description: z
@@ -72,14 +75,11 @@ export async function proposeAbility(request: AgentRequest): Promise<AgentResult
   const arena = content.arenas.find((a) => a.id === request.arenaId)
   if (!arena) throw new AgentError(`Unknown arena "${request.arenaId}"`)
 
-  const mcpName = process.env.SANITY_CONTEXT_MCP_NAME || 'brainrot-battle-lab'
-  const mcp = await connectContext(mcpName)
+  const mcp = await connectContext('brainrot-battle-lab')
 
   try {
-    const model = requiredEnv('OPENROUTER_MODEL')
-    const openrouter = createOpenRouter({apiKey: requiredEnv('OPENROUTER_API_KEY')})
     const result = await generateText({
-      model: openrouter(model),
+      model: createOpenRouter({apiKey: requiredEnv('OPENROUTER_API_KEY')})(MODEL),
       system: systemPrompt(content),
       prompt: [
         `Propose a ${request.tier} ability for ${character.name} (_id "${character.id}")`,
@@ -124,7 +124,7 @@ export async function proposeAbility(request: AgentRequest): Promise<AgentResult
       steps: calls
         .filter((call) => call.toolName !== 'submit_proposal')
         .map((call) => ({tool: call.toolName, input: summarize(call.input)})),
-      model,
+      model: MODEL,
     }
   } finally {
     await mcp.close()

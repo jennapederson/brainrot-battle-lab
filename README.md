@@ -56,49 +56,39 @@ Each app reads its own `.env`. Copy each app's `.env.example` to `.env` and fill
 
 **`apps/studio/.env`.** Nothing secret: `SANITY_STUDIO_*` values are bundled into the Studio.
 
-| Variable                   | Value                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `SANITY_STUDIO_PROJECT_ID` | Sanity project ID                                                                           |
-| `SANITY_STUDIO_DATASET`    | Dataset name, e.g. `production`                                                             |
-| `SANITY_STUDIO_HOSTNAME`   | Studio hostname (`<hostname>.sanity.studio`); deploys create or update the Studio there     |
-| `SANITY_STUDIO_APP_ID`     | The deployed Studio's application ID, printed by the first deploy, so later deploys don't ask |
+| Variable                   | Value                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `SANITY_STUDIO_PROJECT_ID` | Sanity project ID                                                                        |
+| `SANITY_STUDIO_APP_ID`     | Optional: the deployed Studio's application ID, printed by the first deploy, so later deploys don't ask |
 
 **`apps/web/.env`.** Server-only; never prefix these with `NEXT_PUBLIC_`.
 
-| Variable                  | Value                                                                                               |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `SANITY_PROJECT_ID`       | Sanity project ID                                                                                   |
-| `SANITY_DATASET`          | Dataset name, e.g. `production`                                                                     |
-| `SANITY_API_WRITE_TOKEN`  | Project API token (Editor), for reading published content and saving the stage session              |
-| `SANITY_ORG_ID`           | Sanity organization ID, for the Context MCP endpoint URLs                                           |
-| `SANITY_CONTEXT_TOKEN`    | Organization API token with Context Viewer access (project tokens are rejected)                     |
-| `SANITY_CONTEXT_MCP_NAME` | Optional: the ability agent's Context endpoint (default `brainrot-battle-lab`)                     |
-| `SANITY_FAN_MCP_NAME`     | Optional: the fan guide's Context endpoint (default `brainrot-battle-lab-fans`)                    |
-| `OPENROUTER_API_KEY`      | OpenRouter key                                                                                      |
-| `OPENROUTER_MODEL`        | OpenRouter slug for the Claude model to use                                                         |
-| `OPENROUTER_ASK_MODEL`    | Optional: a smaller model for the fan guide (default `OPENROUTER_MODEL`)                            |
-| `HOST_KEY`                | Random string; `/join?key=<HOST_KEY>` makes a device the host                                       |
-| `AGENT_SHARED_SECRET`     | Random string that guards the agent route                                                           |
-| `AGENT_ALLOWED_ORIGINS`   | Optional: comma-separated origins allowed to call the agent route (default `http://localhost:3334`) |
+| Variable                 | Value                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `SANITY_PROJECT_ID`      | Sanity project ID                                                                      |
+| `SANITY_API_WRITE_TOKEN` | Project API token (Editor), for reading published content and saving the stage session |
+| `SANITY_ORG_ID`          | Sanity organization ID, for the Context MCP endpoint URLs                              |
+| `SANITY_CONTEXT_TOKEN`   | Organization API token with Context Viewer access (project tokens are rejected)        |
+| `OPENROUTER_API_KEY`     | OpenRouter key                                                                         |
+| `HOST_KEY`               | Random string; `/join?key=<HOST_KEY>` makes a device the host                          |
+| `AGENT_SHARED_SECRET`    | Random string that guards the agent route                                              |
 
 Generate the random strings with `openssl rand -hex 16`.
 
 **`apps/control-room/.env`.** `SANITY_APP_*` values are bundled into the app.
 
-| Variable                     | Value                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `SANITY_APP_ORGANIZATION_ID` | Sanity organization ID                                                    |
-| `SANITY_APP_PROJECT_ID`      | Sanity project ID                                                         |
-| `SANITY_APP_DATASET`         | Dataset name                                                              |
-| `SANITY_APP_AGENT_URL`       | The web app's agent route, e.g. `http://localhost:3000/api/agent/propose` |
-| `SANITY_APP_AGENT_SECRET`    | Same value as `AGENT_SHARED_SECRET` in `apps/web/.env`                    |
+| Variable                     | Value                                                  |
+| ---------------------------- | ------------------------------------------------------ |
+| `SANITY_APP_ORGANIZATION_ID` | Sanity organization ID                                 |
+| `SANITY_APP_PROJECT_ID`      | Sanity project ID                                      |
+| `SANITY_APP_AGENT_SECRET`    | Same value as `AGENT_SHARED_SECRET` in `apps/web/.env` |
 
 `SANITY_APP_AGENT_SECRET` is bundled into the Control Room and is visible in the browser. Generate a fresh demo-only value with `openssl rand -hex 16` and use it for both `SANITY_APP_AGENT_SECRET` and `AGENT_SHARED_SECRET`. Keep the proposal endpoint on localhost and off the public internet.
 
 ### First-time setup
 
 1. `npm install`, then `npx sanity login` as a user with write access to the project. The seed and demo scripts use that login, so they need no token.
-2. Deploy the schema and the Studio: `npm run schema:deploy` and `npm run studio:deploy`. Context needs a deployed Studio.
+2. Deploy the schema and the Studio: `npm run schema:deploy` and `npm run studio:deploy`. Context needs a deployed Studio. The first Studio deploy asks for a hostname and prints an `appId`; set it as `SANITY_STUDIO_APP_ID` in `apps/studio/.env` so later deploys don't ask.
 3. Seed the characters, arenas, game rules and card art: `npm run seed`.
 4. Deploy the approval workflow: `npm run workflows:deploy`.
 5. Deploy the battle-ready Function from the repo root: `npx sanity blueprints init` the first time, then `npx sanity blueprints deploy`. It only fires on real publishes once deployed.
@@ -120,7 +110,7 @@ Run from the repo root.
 | `npm run control-room:dev` | Starts the Control Room on port 3334                                                                                    |
 | `npm run studio:dev`       | Starts the Studio locally                                                                                               |
 | `npm run schema:deploy`    | Deploys the Studio's schema                                                                                             |
-| `npm run studio:deploy`    | Builds and deploys the Studio to `<SANITY_STUDIO_HOSTNAME>.sanity.studio`                                               |
+| `npm run studio:deploy`    | Builds and deploys the Studio to `<hostname>.sanity.studio`                                                             |
 | `npm run workflows:deploy` | Deploys the `ability-approval` workflow definition                                                                      |
 | `npm run seed`             | Seeds characters, arenas, game rules and card art; leaves existing content alone unless you pass `-- --force`          |
 | `npm run find-seed`        | Searches for a chaos seed that gives the demo pair +3 and +5                                                            |
