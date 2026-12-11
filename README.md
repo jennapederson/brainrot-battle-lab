@@ -28,13 +28,20 @@ The demo matchup is Puffington Snorkel, a pufferfish in a brass diving helmet, a
 
 Then an editor opens the Battle Control Room and asks an agent for a new underwater ability for the Baron. The agent reads the characters, abilities and rules through Sanity Context and proposes a signature ability that fits the lore. The editor reviews it, approves it and publishes it, and a Sanity Function marks it battle ready.
 
+![The Battle Control Room with the agent's proposed signature ability, Tusk-Anchored Plunge, approved, validated and published](docs/images/control-room.png)
+
 The host presses **Rematch**: same cards, same arena, same chaos, same seed. The Baron now wins **93–100**. Same cards, same code, different content, different outcome.
+
+![The rematch: Baron Blimpwhisker beats Puffington Snorkel 100–93 with the new Tusk-Anchored Plunge ability](docs/images/rematch.png)
 
 ## What it shows
 
 - **Agentic CMS:** an agent grounded in Sanity Context proposes structured content. It never writes; the editor decides.
 - **Content automation:** approval, validation, publishing and a battle-ready Function, run as a Sanity Workflows instance and shown as a live pipeline.
 - **A custom editorial app:** the Battle Control Room, built with the Sanity App SDK.
+- **A fan guide:** on the battle page, the host can ask an agent about matchups. It answers from fan chatter in a Context Knowledge Base and the game's character data, and gets odds from the battle engine.
+
+![The fan guide answering what fans say about Baron Blimpwhisker vs Puffington Snorkel](docs/images/fan-guide.png)
 
 ## What's in the repo
 
