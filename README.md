@@ -2,6 +2,8 @@
 
 A content-powered battle game with ten original characters inspired by [Italian Brainrot](https://en.wikipedia.org/wiki/Italian_brainrot). Two characters face off in an arena, and the result comes entirely from content in Sanity: the characters, their abilities, the arenas and the rules. Change the content and the same matchup plays out differently, with no code change.
 
+![The card directory: ten original characters, each with power and arena modifiers, with Baron Blimpwhisker and Puffington Snorkel on stage](docs/images/cards.png)
+
 ## How a battle works
 
 Pick two cards from the card directory under the battle stage. When both are on stage, the host presses **Fight!**.
